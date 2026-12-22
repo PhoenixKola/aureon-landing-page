@@ -61,7 +61,7 @@ export function createGymScene(canvas: HTMLCanvasElement, options: GymSceneOptio
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   RectAreaLightUniformsLib.init();
 
   const scene = new THREE.Scene();
@@ -79,7 +79,7 @@ export function createGymScene(canvas: HTMLCanvasElement, options: GymSceneOptio
   /* ---------- Surface maps (CC0 ambientCG scans, 512 px WebP) ---------- */
   let markLoaded = () => {};
   const texReady = new Promise<void>(resolve => { markLoaded = resolve; setTimeout(resolve, 5000); });
-  const loader = new THREE.TextureLoader(new THREE.LoadingManager(() => markLoaded(), undefined, () => markLoaded()));
+  const loader = new THREE.TextureLoader(new THREE.LoadingManager(() => { markLoaded(); if (settled) requestRender(); }, undefined, () => markLoaded()));
   const maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
   const map = (file: string, srgb: boolean, repeat: number) => {
     const t = track(loader.load(TEX + file));
@@ -797,8 +797,9 @@ export function createGymScene(canvas: HTMLCanvasElement, options: GymSceneOptio
   const live = {
     tColor: { value: null as THREE.Texture | null },
     tDepth: { value: null as THREE.Texture | null },
+    tClose: { value: null as THREE.Texture | null }, closeMin: { value: new THREE.Vector2() }, closeSize: { value: 1 }, closeMix: { value: 0 },
     near: { value: camera.near }, far: { value: camera.far },
-    shift: { value: new THREE.Vector2() }, zoom: { value: 1 }, zc: { value: new THREE.Vector2() }, focus: { value: 8 },
+    shift: { value: new THREE.Vector2() }, zoom: { value: 1 }, dolly: { value: 0 }, zc: { value: new THREE.Vector2() }, focus: { value: 8 },
     time: { value: 0 }, amp: { value: 0 }, head: { value: -1 },
     boxMin: { value: new THREE.Vector3() }, boxMax: { value: new THREE.Vector3() },
     dustColor: { value: raw('#ffd9a6') }, dustOpacity: { value: 0.9 }, size: { value: 10 },
@@ -806,25 +807,38 @@ export function createGymScene(canvas: HTMLCanvasElement, options: GymSceneOptio
   };
   const DEPTH = `uniform sampler2D tDepth; uniform float near; uniform float far;
     float sceneDepth(vec2 uv) { float z = texture2D(tDepth, uv).x * 2.0 - 1.0; return (2.0 * near * far) / (far + near - z * (far - near)); }`;
-  const DISPLACE = `uniform vec2 shift; uniform float zoom; uniform vec2 zc; uniform float focus; varying vec2 vSrc; varying float vZ;
+  const DISPLACE = `uniform vec2 shift; uniform float zoom; uniform float dolly; uniform vec2 zc; uniform float focus; varying vec2 vSrc; varying float vZ;
     vec4 displaced(vec4 mv) {
       vec4 clip = projectionMatrix * mv;
       vZ = -mv.z;
       vSrc = clip.xy / clip.w * 0.5 + 0.5;
       clip.xy += 2.0 * shift * (1.0 / vZ - 1.0 / focus) * clip.w;
-      clip.xy = ((clip.xy / clip.w - zc) * zoom + zc) * clip.w;
+      float scale = zoom;
+      #ifdef FLIES
+        // Free particles pass a camera that moves forward by dolly metres, so near ones rush by. Anything that has to
+        // stay on the photograph only zooms: bending one picture by depth tears thin parts such as the bar.
+        scale *= (1.0 - dolly / focus) / (1.0 - dolly / max(vZ, dolly * 1.5 + 0.01));
+      #endif
+      clip.xy = ((clip.xy / clip.w - zc) * scale + zc) * clip.w;
       return clip;
     }`;
   const OCCLUDE = `${DEPTH} varying vec2 vSrc; varying float vZ;`;
   const photoMat = track(new THREE.ShaderMaterial({
     uniforms: live, depthTest: false, depthWrite: false,
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
-    fragmentShader: `${DEPTH} uniform sampler2D tColor; uniform vec2 shift; uniform float zoom; uniform vec2 zc; uniform float focus; varying vec2 vUv;
+    fragmentShader: `${DEPTH} uniform vec2 shift; uniform float zoom; uniform vec2 zc; uniform float focus; uniform sampler2D tColor; uniform sampler2D tClose; uniform vec2 closeMin; uniform float closeSize; uniform float closeMix; varying vec2 vUv;
       void main() {
-        vec2 uv = (vUv - (zc * 0.5 + 0.5)) / zoom + (zc * 0.5 + 0.5);
+        vec2 fixedPoint = zc * 0.5 + 0.5;
+        vec2 uv = (vUv - fixedPoint) / zoom + fixedPoint;
         vec2 s = uv;
         for (int i = 0; i < 3; i++) s = uv - shift * (1.0 / sceneDepth(clamp(s, 0.0, 1.0)) - 1.0 / focus);
-        gl_FragColor = texture2D(tColor, clamp(s, 0.0005, 0.9995));
+        vec3 c = texture2D(tColor, clamp(s, 0.0005, 0.9995)).rgb;
+        if (closeMix > 0.0) {
+          vec2 q = (s - closeMin) / closeSize;
+          vec2 edge = smoothstep(vec2(0.0), vec2(0.06), q) * smoothstep(vec2(0.0), vec2(0.06), 1.0 - q);
+          c = mix(c, texture2D(tClose, clamp(q, 0.0, 1.0)).rgb, closeMix * edge.x * edge.y);
+        }
+        gl_FragColor = vec4(c, 1.0);
       }`,
   }));
   const photoScene = new THREE.Scene();
@@ -841,7 +855,7 @@ export function createGymScene(canvas: HTMLCanvasElement, options: GymSceneOptio
   dustGeo.setAttribute('aSeed', new THREE.BufferAttribute(dustPhase, 1));
   const additive = { transparent: true, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending } as const;
   const dust = new THREE.Points(dustGeo, track(new THREE.ShaderMaterial({
-    uniforms: live, ...additive,
+    defines: { FLIES: 1 }, uniforms: live, ...additive,
     vertexShader: `${DISPLACE} attribute float aSeed; uniform float time; uniform vec3 boxMin; uniform vec3 boxMax; uniform float size; varying float vA;
       void main() {
         vec3 ext = boxMax - boxMin;
@@ -969,18 +983,24 @@ export function createGymScene(canvas: HTMLCanvasElement, options: GymSceneOptio
     light: [new THREE.Vector3(-0.6, 0.15, -4.1), new THREE.Vector3(6.4, 3.4, 0.6)],
   };
   const depthOnly = track(new THREE.MeshBasicMaterial({ colorWrite: false }));
-  let photo: { color: THREE.FramebufferTexture; depth: THREE.WebGLRenderTarget } | null = null;
+  let photo: { color: THREE.FramebufferTexture; close: THREE.FramebufferTexture; depth: THREE.WebGLRenderTarget } | null = null;
   const focusPoint = new THREE.Vector3(0.2, 1.3, -1.15);
-  const hubNdc = new THREE.Vector3();
-  let storyTarget = 0, storyNow = 0;
+  const hub = new THREE.Vector3();
+  /** Scroll push-in: how far the picture enlarges and how many metres the dust travels towards the camera. */
+  const PUSH = { desktop: { zoom: 2.05, dolly: 2.2 }, mobile: { zoom: 1.9, dolly: 1.8 } };
+  const pushCentre = new THREE.Vector2();
+  let story = 0, cometBase = 1, coveBase = 1, liveT = 0;
   const bufSize = new THREE.Vector2();
 
-  /** Render the settled frame at full quality once, then keep its pixels and depth for the living loop. */
+  const smooth = (t: THREE.FramebufferTexture) => { t.minFilter = t.magFilter = THREE.LinearFilter; return t; };
+
+  /** Render the settled frame at full quality once, then keep its pixels and depth for the living loop. A second render
+   * of just the area the scroll push-in ends on keeps that close-up sharp. Leaves the close-up on the canvas: draw after it. */
   function capturePhoto(alreadyRendered = false) {
     if (!alreadyRendered) renderAt(tl.end);
     renderer.getDrawingBufferSize(bufSize);
-    photo?.color.dispose(); photo?.depth.dispose();
-    const color = new THREE.FramebufferTexture(bufSize.x, bufSize.y);
+    photo?.color.dispose(); photo?.close.dispose(); photo?.depth.dispose();
+    const color = smooth(new THREE.FramebufferTexture(bufSize.x, bufSize.y));
     renderer.copyFramebufferToTexture(color);
     const depth = new THREE.WebGLRenderTarget(bufSize.x, bufSize.y, { depthTexture: new THREE.DepthTexture(bufSize.x, bufSize.y) });
     const glassWasVisible = glass.visible;
@@ -991,20 +1011,42 @@ export function createGymScene(canvas: HTMLCanvasElement, options: GymSceneOptio
     renderer.setRenderTarget(null);
     scene.overrideMaterial = null;
     glass.visible = glassWasVisible;
-    photo = { color, depth };
+
+    const { zoom } = PUSH[layout], w = canvas.clientWidth || 1, h = canvas.clientHeight || 1;
+    hub.copy(focusPoint).project(camera).multiplyScalar(0.5).addScalar(0.5);
+    // The point that stays put while zooming, chosen so the push-in ends with the rack centred and slightly high: the next
+    // section covers the frame from below.
+    const still = (v: number, end: number) => clamp01((v - end / zoom) / (1 - 1 / zoom));
+    pushCentre.set(still(hub.x, 0.5), still(hub.y, 0.6));
+    const size = Math.min(1, 1.2 / zoom);
+    const start = (c: number) => Math.min(1 - size, Math.max(0, c - c / zoom - (size - 1 / zoom) / 2));
+    live.closeMin.value.set(start(pushCentre.x), start(pushCentre.y));
+    live.closeSize.value = size;
+    const [sx, sy] = CAMERAS[layout].shift;
+    camera.setViewOffset(w, h, (sx + live.closeMin.value.x) * w, (sy + 1 - live.closeMin.value.y - size) * h, size * w, size * h);
+    camera.updateProjectionMatrix();
+    const vignette = grade.uniforms.vignette.value;
+    grade.uniforms.vignette.value = 0;
+    composer.render();
+    grade.uniforms.vignette.value = vignette;
+    const close = smooth(new THREE.FramebufferTexture(bufSize.x, bufSize.y));
+    renderer.copyFramebufferToTexture(close);
+    applyCamera();
+
+    photo = { color, close, depth };
+    live.tClose.value = close;
     live.tColor.value = color;
     live.tDepth.value = depth.depthTexture;
     live.near.value = camera.near; live.far.value = camera.far;
     live.focus.value = camera.position.distanceTo(focusPoint);
-    hubNdc.copy(focusPoint).project(camera);
     live.size.value = 0.02 * (bufSize.y / 2) / Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
     const [lo, hi] = DUST_BOX[theme];
     live.boxMin.value.copy(lo); live.boxMax.value.copy(hi);
     live.dustColor.value = raw(theme === 'dark' ? '#ffd9a6' : '#fff4e0');
     live.dustOpacity.value = theme === 'dark' ? 0.9 : 0.45;
     live.cometColor.value = raw(theme === 'dark' ? '#ffcf8a' : '#ffb85c');
-    live.cometGain.value = theme === 'dark' ? 1 : 0.7;
-    coveUniforms.cometGain.value = theme === 'dark' ? 2.4 : 1.4;
+    cometBase = theme === 'dark' ? 1 : 0.7;
+    coveBase = theme === 'dark' ? 2.4 : 1.4;
     shafts.visible = theme === 'light';
     curtains.visible = theme === 'dark';
     consoles.forEach((o, i) => { screens[i].updateWorldMatrix(true, false); o.matrix.copy(screens[i].matrixWorld); o.matrixWorldNeedsUpdate = true; });
@@ -1021,26 +1063,35 @@ export function createGymScene(canvas: HTMLCanvasElement, options: GymSceneOptio
   /** One living-loop frame at loop time t (seconds). */
   function renderLive(t: number) {
     const a = ease.inOutSine(clamp01(t / 2.4)), mobile = layout === 'mobile';
-    pointer.x += (pointer.tx - pointer.x) * 0.06; pointer.y += (pointer.ty - pointer.y) * 0.06;
-    const px = mobile ? 0 : pointer.x, py = mobile ? 0 : pointer.y, k = mobile ? 0.7 : 1;
+    const follow = 1 - Math.exp(-3.7 * Math.max(0, t - liveT));
+    liveT = t;
+    pointer.x += (pointer.tx - pointer.x) * follow; pointer.y += (pointer.ty - pointer.y) * follow;
+    const px = mobile ? 0 : pointer.x, py = mobile ? 0 : pointer.y, sway = mobile ? 0.7 : 1;
     // Camera breathing (metres): slow, non-repeating lateral drift and a slight rise; the mouse leans the view.
-    const dx = a * (k * (Math.sin(t * 0.19) * 0.035 + Math.sin(t * 0.071 + 2) * 0.015) + px * 0.05);
-    const dy = a * (k * Math.sin(t * 0.13 + 1) * 0.012 - py * 0.02);
+    const dx = a * (sway * (Math.sin(t * 0.19) * 0.035 + Math.sin(t * 0.071 + 2) * 0.015) + px * 0.05);
+    const dy = a * (sway * Math.sin(t * 0.13 + 1) * 0.012 - py * 0.02);
     const tanY = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2), tanX = tanY * camera.aspect;
-    live.shift.value.set(-dx / (2 * tanX), -dy / (2 * tanY));
-    storyNow += (storyTarget - storyNow) * 0.14;
-    if (Math.abs(storyTarget - storyNow) < 0.0004) storyNow = storyTarget;
-    const sp = ease.inOutSine(clamp01(storyNow));
-    live.zoom.value = (1 + a * (0.016 + 0.005 * Math.sin(t * 0.09))) * (1 + sp * (mobile ? 0.55 : 0.85));
-    live.zc.value.set(hubNdc.x * sp, hubNdc.y * sp);
+    // The page already smooths `story`. The ramp only matters when the visitor scrolled before the assembly finished.
+    const p = story * ease.inOutSine(clamp01(t / 1.2)), push = PUSH[layout];
+    const e = 0.35 * p + 0.65 * ease.inOutSine(p);
+    const drift = 1 + a * (0.016 + 0.005 * Math.sin(t * 0.09)), zoom = Math.pow(push.zoom, e), k = drift * zoom;
+    // Drift scales around the middle of the frame, the push-in around pushCentre; together that is one zoom around one point.
+    const centre = (c: number) => k - 1 < 1e-5 ? 0 : 2 * ((c * (zoom - 1) + 0.5 * (drift - 1) * zoom) / (k - 1)) - 1;
+    live.zoom.value = k;
+    live.shift.value.set(-dx / (2 * tanX), -dy / (2 * tanY)).multiplyScalar(1 - e);
+    live.dolly.value = push.dolly * e;
+    live.zc.value.set(centre(pushCentre.x), centre(pushCentre.y));
+    live.closeMix.value = ease.inOutSine(clamp01((e - 0.25) / 0.45));
     live.time.value = t;
     live.amp.value = a;
-    const phase = ((t + 1.5) % 8) / 8;
-    if (storyNow > 0.015) {
-      // Scrolling drives the gold path: it travels the cove and the chevron as the camera moves in.
-      const run = clamp01(storyNow * 1.15);
-      coveUniforms.head.value = -0.1 + run * 1.15;
-      live.head.value = -0.15 + clamp01((storyNow - 0.25) / 0.7) * 1.3;
+    const phase = ((t + 1.5) % 8) / 8, driven = p > 0.03;
+    // The gold signal fades out and back in where it changes from looping by itself to following the scroll.
+    const signal = clamp01(Math.abs(p - 0.03) / 0.03);
+    live.cometGain.value = cometBase * signal;
+    coveUniforms.cometGain.value = coveBase * signal;
+    if (driven) {
+      coveUniforms.head.value = -0.1 + clamp01(p / 0.6) * 1.15;
+      live.head.value = -0.15 + clamp01((p - 0.2) / 0.45) * 1.3;
     } else {
       coveUniforms.head.value = phase < 0.3 ? -0.1 + (phase / 0.3) * 1.15 : -1;
       const chev = (phase - 0.27) / 0.28;
@@ -1064,7 +1115,7 @@ export function createGymScene(canvas: HTMLCanvasElement, options: GymSceneOptio
   }
   function startLive(justRendered = false) {
     if (!idleEnabled || !settled || raf || disposed || !active) return;
-    if (!photo) capturePhoto(justRendered);
+    if (!photo) { capturePhoto(justRendered); renderLive(liveClock / 1000); }
     liveLast = -1;
     raf = requestAnimationFrame(liveFrame);
   }
@@ -1096,7 +1147,7 @@ export function createGymScene(canvas: HTMLCanvasElement, options: GymSceneOptio
   }
   function requestRender() {
     if (disposed || !started) return;
-    if (photo) { capturePhoto(); if (!raf) renderLive(liveClock / 1000); return; }
+    if (photo) { capturePhoto(); renderLive(liveClock / 1000); return; }
     if (raf) return;
     if (settled || options.freezeAt !== undefined) renderAt(options.freezeAt ?? tl.end);
   }
@@ -1166,7 +1217,7 @@ export function createGymScene(canvas: HTMLCanvasElement, options: GymSceneOptio
       active = next;
       if (next) startLive(); else if (raf && settled) { cancelAnimationFrame(raf); raf = 0; }
     },
-    setStory(p) { storyTarget = clamp01(p); },
+    setStory(p) { story = clamp01(p); },
     resize() { resize(); requestRender(); },
     capture(type = 'image/webp', quality = 0.86) {
       if (options.idleAt !== undefined) { capturePhoto(); renderLive(options.idleAt); }
@@ -1177,7 +1228,7 @@ export function createGymScene(canvas: HTMLCanvasElement, options: GymSceneOptio
       disposed = true;
       if (raf) cancelAnimationFrame(raf);
       window.removeEventListener('pointermove', onPointer);
-      photo?.color.dispose(); photo?.depth.dispose();
+      photo?.color.dispose(); photo?.close.dispose(); photo?.depth.dispose();
       disposables.forEach(d => d.dispose());
       scene.traverse(o => { if (o instanceof THREE.InstancedMesh) o.dispose(); });
       renderer.dispose();

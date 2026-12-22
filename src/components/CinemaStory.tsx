@@ -5,11 +5,15 @@ export interface Chapter {id: string; num: string; label: string}
 
 const clamp = (n: number) => Math.min(1, Math.max(0, n));
 
+/** Stiffness of the scroll follower (1/s). Touch scrolling is already smooth, so it follows more tightly than a wheel. */
+const FOLLOW_WHEEL = 11, FOLLOW_TOUCH = 20;
+
 /**
- * Scroll director for the homepage. One rAF-throttled scroll pass writes plain CSS variables:
- *  --story  (hero runway, 0..1)  copy clears, the still/scene pushes in toward the operational hub
- * and forwards --story to the single WebGL scene. Without JS, or with reduced motion, nothing here runs and every
- * section simply shows its full content.
+ * Scroll director for the homepage. The hero stays pinned for the length of `.hero-runway` while the camera pushes in and
+ * section 02 slides over it. One smoothed value, `--story` (0..1 over that distance), drives the copy, the shade, the
+ * fallback still and the WebGL camera, so they always move together:
+ *  --copy   the headline leaving     --push  zoom of the still     --cover  section 02 covering the scene
+ * Without JS, or with reduced motion, nothing here runs and every section simply shows its full content.
  */
 export function CinemaStory({chapters, label}: {chapters: Chapter[]; label: string}) {
   const railRef = useRef<HTMLElement>(null);
@@ -19,21 +23,42 @@ export function CinemaStory({chapters, label}: {chapters: Chapter[]; label: stri
     const els = chapters.map(c => document.getElementById(c.id));
     const footer = document.querySelector('.footer');
     const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-    let frame = 0, lastStory = -1;
+    const follow = matchMedia('(pointer: coarse)').matches ? FOLLOW_TOUCH : FOLLOW_WHEEL;
+    let frame = 0, last = 0, story = -1, velocity = 0, written = '', moving = false;
 
-    const update = () => {
+    /** Critically damped spring: keeps its speed between wheel steps, never overshoots, same feel at 60 and 144 Hz. */
+    const followStory = (target: number, now: number) => {
+      if (story < 0 || !target && !story) { story = target; velocity = 0; return; }
+      const dt = Math.min(Math.max(now - last, 0) / 1000, 0.05), offset = story - target;
+      const pull = (velocity + follow * offset) * dt, decay = Math.exp(-follow * dt);
+      story = target + (offset + pull) * decay;
+      velocity = (velocity - follow * pull) * decay;
+      if (Math.abs(story - target) < 0.0003 && Math.abs(velocity) < 0.003) { story = target; velocity = 0; }
+    };
+
+    const update = (now: number) => {
       frame = 0;
       const vh = window.innerHeight;
       if (runway) {
         const active = getComputedStyle(runway).getPropertyValue('--runway-on').trim() === '1' && !reduce.matches;
         const travel = runway.offsetHeight - vh;
-        const p = active && travel > 0 ? clamp(-runway.getBoundingClientRect().top / travel) : 0;
-        if (p !== lastStory) {
-          lastStory = p;
-          runway.style.setProperty('--story', p.toFixed(4));
-          runway.toggleAttribute('data-cleared', p > 0.55);
-          window.dispatchEvent(new CustomEvent('aureon:story', {detail: p}));
+        const target = active && travel > 0 ? clamp(-runway.getBoundingClientRect().top / travel) : 0;
+        if (!moving) last = now;
+        followStory(target, now);
+        last = now;
+        moving = story !== target;
+        const covered = active && target >= 1, state = `${story.toFixed(5)}${covered}`;
+        if (state !== written) {
+          written = state;
+          const copy = clamp(story / 0.26), cover = clamp((story - 0.47) / 0.53);
+          runway.style.setProperty('--story', story.toFixed(4));
+          runway.style.setProperty('--copy', (copy * copy * (3 - 2 * copy)).toFixed(4));
+          runway.style.setProperty('--push', Math.pow(1.5, story).toFixed(4));
+          runway.style.setProperty('--cover', cover.toFixed(4));
+          runway.toggleAttribute('data-cleared', copy >= 1);
+          window.dispatchEvent(new CustomEvent('aureon:story', {detail: {story, covered}}));
         }
+        if (moving) schedule();
       }
       if (rail) {
         let current = -1;
@@ -47,7 +72,7 @@ export function CinemaStory({chapters, label}: {chapters: Chapter[]; label: stri
       }
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
-    update();
+    update(performance.now());
     window.addEventListener('scroll', schedule, {passive: true});
     window.addEventListener('resize', schedule);
     reduce.addEventListener('change', schedule);

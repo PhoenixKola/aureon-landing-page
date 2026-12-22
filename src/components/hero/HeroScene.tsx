@@ -70,6 +70,7 @@ export function HeroScene() {
           onSettled: () => root.classList.add('hero-settled'),
         });
         api.setStory(story);
+        syncActive();
       } catch { fallback(); return; }
       if (capture) window.__aureonHeroCapture = (type, q) => api!.capture(type, q);
     }).catch(fallback);
@@ -79,12 +80,18 @@ export function HeroScene() {
     themeObserver.observe(root, {attributes: true, attributeFilter: ['data-theme']});
     const resizeObserver = new ResizeObserver(() => api?.resize());
     resizeObserver.observe(canvas);
-    // The living loop only runs while the hero is on screen.
-    const viewObserver = new IntersectionObserver(([entry]) => api?.setActive(entry.isIntersecting));
+    // The living loop only runs while the hero is on screen and not yet covered by the next section.
+    let story = 0, covered = false, onScreen = true;
+    const syncActive = () => api?.setActive(onScreen && !covered);
+    const viewObserver = new IntersectionObserver(([entry]) => { onScreen = entry.isIntersecting; syncActive(); });
     viewObserver.observe(canvas);
     canvas.addEventListener('webglcontextlost', fallback);
-    let story = 0;
-    const onStory = (e: Event) => { story = (e as CustomEvent<number>).detail; api?.setStory(story); };
+    const onStory = (e: Event) => {
+      const detail = (e as CustomEvent<{story: number; covered: boolean}>).detail;
+      story = detail.story;
+      api?.setStory(story);
+      if (detail.covered !== covered) { covered = detail.covered; syncActive(); }
+    };
     window.addEventListener('aureon:story', onStory);
 
     return () => {

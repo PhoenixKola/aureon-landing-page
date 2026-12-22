@@ -10,16 +10,33 @@
   display: none;
 }
 @media (prefers-reduced-motion: no-preference) {
+  /* 90svh of push-in, then one more screen in which section 02 slides over the still moving scene. */
   html.js:not(.hero-static) .hero-runway,
   html.hero-live .hero-runway {
     --runway-on: 1;
-    --story: 0;
-    height: calc(max(100svh, 540px) + 95svh);
+    --hero-h: max(100svh, 540px);
+    height: calc(var(--hero-h) * 2 + 90svh);
+    margin-bottom: calc(var(--hero-h) * -1);
   }
   html.js:not(.hero-static) .hero-runway .hero,
   html.hero-live .hero-runway .hero {
     position: sticky;
     top: 0;
+  }
+  html.js:not(.hero-static) .s02,
+  html.hero-live .s02 {
+    position: relative;
+    z-index: 1;
+    border-radius: clamp(24px, 3vw, 44px) clamp(24px, 3vw, 44px) 0 0;
+    box-shadow:
+      0 -1px 0 color-mix(in srgb, var(--accent) 38%, transparent),
+      0 -40px 90px -30px #000000a6;
+  }
+  /* The sheet itself must be solid while it slides over the scene; its contents still arrive one by one. */
+  html.js:not(.hero-static) .s02[data-reveal],
+  html.hero-live .s02[data-reveal] {
+    opacity: 1;
+    animation: none;
   }
   .hero-runway[data-cleared] .hero-inner,
   .hero-runway[data-cleared] .hero-foot {
@@ -28,31 +45,33 @@
   }
   html.js:not(.hero-static) .hero-runway .hero-inner,
   html.hero-live .hero-runway .hero-inner {
-    opacity: calc(1 - var(--story) * 2.1);
-    transform: translate3d(0, calc(var(--story) * -46px), 0);
+    opacity: calc(1 - var(--copy, 0));
+    transform: translate3d(0, calc(var(--copy, 0) * -7svh), 0);
     will-change: opacity, transform;
   }
   html.js:not(.hero-static) .hero-runway .hero-foot,
   html.hero-live .hero-runway .hero-foot {
-    opacity: calc(1 - var(--story) * 3.4);
+    opacity: calc(1 - var(--copy, 0) * 1.6);
+    will-change: opacity;
   }
   html.js:not(.hero-static) .hero-runway .hero-shade,
   html.hero-live .hero-runway .hero-shade {
-    opacity: calc(1 - var(--story) * 1.7);
+    opacity: calc(1 - var(--copy, 0) * 0.85);
+    will-change: opacity;
   }
-  /* Without the live canvas (fallback / still) the finished frame pushes in toward the hub the same way. */
+  /* Without the live canvas (fallback / still) the finished frame pushes in the same way. */
   .hero-runway .hero-still img {
     transform-origin: 62% 52%;
-    transform: scale(calc(1 + var(--story, 0) * 0.5));
+    transform: scale(var(--push, 1));
+    will-change: transform;
   }
 }
 .hero-handoff {
   position: absolute;
-  inset: auto 0 0;
-  height: clamp(120px, 24svh, 260px);
+  inset: 0;
   pointer-events: none;
-  opacity: calc(var(--story, 0) * var(--story, 0));
-  background: linear-gradient(0deg, var(--canvas) 0, color-mix(in srgb, var(--canvas) 70%, transparent) 38%, transparent);
+  opacity: calc(var(--cover, 0) * 0.62);
+  background: #0b100e;
 }
 
 /* Chapter rail: the five stops after the hero, lit in sequence like the gold path in the scene */
@@ -242,6 +261,7 @@
   }
   .hero-runway {
     height: auto !important;
+    margin-bottom: 0 !important;
   }
 }
 .footer-credit a {

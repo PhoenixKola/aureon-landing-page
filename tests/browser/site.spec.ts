@@ -363,3 +363,20 @@ test.describe('accessibility: no automated WCAG A/AA violations',()=>{
   await scan(page);
  });
 });
+test('leaving the hero: the scene stays pinned and pushes in while section 02 slides over it, and it all reverses',async({page})=>{
+ await page.setViewportSize({width:1440,height:900});await page.goto('/');await ready(page);
+ await expect(page.locator('.hero-media')).toHaveClass(/is-fallback/,{timeout:20000});
+ const at=(f:number)=>page.evaluate(f=>{const r=document.querySelector<HTMLElement>('.hero-runway')!;scrollTo({top:(r.offsetHeight-innerHeight)*f,behavior:'instant'})},f);
+ const story=()=>page.locator('.hero-runway').evaluate(e=>Number(e.style.getPropertyValue('--story')));
+ const top=(s:string)=>page.locator(s).evaluate(e=>Math.round(e.getBoundingClientRect().top));
+ await at(.4);await expect.poll(story).toBeCloseTo(.4,2);
+ expect(await top('.hero')).toBe(0);expect(await top('#platform')).toBeGreaterThanOrEqual(900);
+ await expect(page.locator('.hero-inner')).toBeHidden();
+ await at(.75);await expect.poll(story).toBeCloseTo(.75,2);
+ expect(await top('.hero')).toBe(0);expect(await top('#platform')).toBeGreaterThan(0);expect(await top('#platform')).toBeLessThan(900);
+ await expect(page.locator('#platform')).toHaveCSS('opacity','1');
+ await at(1);await expect.poll(story).toBe(1);
+ expect(await top('#platform')).toBe(0);
+ await at(0);await expect.poll(story).toBe(0);
+ await expect(page.locator('.hero-inner')).toHaveCSS('opacity','1');await expect(page.locator('#hero-title')).toBeVisible();
+});
