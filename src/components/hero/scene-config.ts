@@ -35,7 +35,7 @@ export const LOOKS: Record<HeroTheme, ThemeLook> = {
     rim: 34, rimColor: '#a9c5d8',
     sun: 0, window: 1.4, windowColor: '#7d9db4',
     bar: 13, barColor: '#ffd8a6', barEmissive: 7,
-    cove: 2.4, brand: 3.2, bloom: 0.42,
+    cove: 2.4, brand: 3.2, bloom: 0.176,
   },
   light: {
     background: '#e7e2d7', fog: [16, 40],
@@ -46,7 +46,7 @@ export const LOOKS: Record<HeroTheme, ThemeLook> = {
     rim: 10, rimColor: '#fff6e6',
     sun: 6.2, window: 3.2, windowColor: '#eef3f5',
     bar: 3.2, barColor: '#fff1dc', barEmissive: 2.4,
-    cove: 0.9, brand: 1.3, bloom: 0.18,
+    cove: 0.9, brand: 1.3, bloom: 0.032,
   },
 };
 

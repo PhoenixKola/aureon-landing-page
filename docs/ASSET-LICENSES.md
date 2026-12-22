@@ -12,8 +12,8 @@
 | `public/assets/scenes/*-720.webp`, `public/apple-touch-icon.png` | Derived from the files above and `public/favicon.svg` by `npm run images` | Project-owned. 14–42 KB, served to phones. |
 | Section 06 image | Reuses both hero desktop stills (`gym-desktop-light.webp` morning side, `gym-desktop-dark.webp` night side) in a split figure | No new asset. Lazy-loaded. |
 | Section 03 interface illustrations (`src/components/sections/ProductScreens.tsx`, `app/product-ui.css`) | Original HTML/CSS drawings of the current product (December 2026): the Gestionale reception and manager dashboards and the member app, in the product's own tokens and wording | No screenshots, no people, no amounts. Rows are named by purpose (class, guest, appointment); charts show shape only. Labelled as a representative concept on the page. |
-| `three@0.180.0` | npm, MIT licence | Bundled in the lazily loaded hero chunk with the scene and post-processing passes (249 KB gzip, measured on the 2026-10-10 export). |
-| `lucide-react@0.544.0` | npm, ISC licence | Interface icons (theme, menu, arrows). The Aureon chevron is **not** a Lucide icon; it stays the source SVG path. |
+| `three@0.187.0` | npm, MIT licence | Bundled in the lazily loaded hero chunk with the scene and post-processing passes (249 KB gzip, measured on the 2026-10-10 export). |
+| `lucide-react@1.95.0` | npm, ISC licence | Interface icons (theme, menu, arrows). The Aureon chevron is **not** a Lucide icon; it stays the source SVG path. |
 | `evidence/legacy-v1/gym-interior.webp` | Earlier OpenAI-generated interior | **Removed from the site** in Batch 04 (no longer rendered); archived with the v1 evidence. |
 | `public/assets/social-preview.webp` | Composed by `scripts/render-social.mjs` from the hero final frame + the source chevron and site copy (re-composed 2026-10-10) | Project-owned. 1200×630, 36 KB. |
 | `public/assets/scenes/unbuilt-{dark,light}.webp` | The hero scene frozen at 1.25 s (`scripts/render-unbuilt.mjs`, re-rendered 2026-10-10), used as the 404 backdrop | Project-owned. 51 / 211 KB. |
