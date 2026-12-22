@@ -9,7 +9,11 @@ export function ThemeToggle({label, modes, showLabel = false}: {label: string; m
   const [mode, setMode] = useState<Mode>('dark');
   useEffect(() => {
     const root = document.documentElement;
-    const sync = () => setMode(root.dataset.theme === 'dark' ? 'dark' : 'light');
+    const sync = () => {
+      const next: Mode = root.dataset.theme === 'dark' ? 'dark' : 'light';
+      setMode(next);
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', next === 'dark' ? '#0b100e' : '#e8e3d8');
+    };
     sync();
     const observer = new MutationObserver(sync);
     observer.observe(root, {attributes: true, attributeFilter: ['data-theme']});

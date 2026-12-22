@@ -21,6 +21,23 @@ test('first visit: empty stage, assembly, header arrives last',async({page})=>{
  await expect(page.locator('.home-header')).toBeVisible();
  await expect(page.getByText(/replay/i)).toHaveCount(0);
 });
+test('the headline is readable at once, before the gym has assembled',async({page})=>{
+ // No script file ever arrives, so nothing but the first paint can reveal the copy.
+ await page.route(/_next\/static\/chunks\/.*\.js/,r=>r.abort());
+ await page.goto('/');
+ await expect(page.locator('html')).toHaveClass(/hero-intro/);
+ for(const s of ['#hero-title span','.hero-body','.hero-ctas'])await expect(page.locator(s).first()).toHaveCSS('opacity','1');
+ await expect(page.locator('html')).not.toHaveClass(/hero-running/);
+});
+test('phones download the small scene images and no hidden theme',async({browser})=>{
+ const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:1.5});const page=await context.newPage();
+ const scenes:string[]=[];page.on('request',r=>{if(r.url().includes('/assets/scenes/'))scenes.push(r.url())});
+ await page.goto('/');await ready(page);
+ for(const id of ['platform','connected','gyms','details','entry']){await page.locator(`#${id}`).scrollIntoViewIfNeeded();await page.waitForTimeout(250)}
+ expect(scenes.length).toBeGreaterThan(0);
+ expect(scenes.filter(u=>!u.endsWith('-dark-720.webp'))).toEqual([]);
+ await context.close();
+});
 test('software WebGL shows the finished still at once instead of a slow assembly',async({page})=>{
  await page.goto('/');
  await expect(page.locator('.hero-media')).toHaveClass(/is-fallback/,{timeout:20000});

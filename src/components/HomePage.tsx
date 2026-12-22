@@ -5,23 +5,24 @@ import {ProductTheatre} from '@/components/sections/ProductTheatre';
 import {SystemPath} from '@/components/sections/SystemPath';
 import {DetailsExplorer} from '@/components/sections/DetailsExplorer';
 import {FinalCta} from '@/components/sections/FinalCta';
+import {SceneImage, type Scene} from '@/components/SceneImage';
 import {sections} from '@/content/sections';
 import {dictionaries,type Locale} from '@/content/dictionary';
 import {site} from '@/config/site';
+import {websiteJsonLd} from '@/lib/metadata';
 import {CinemaStory, type Chapter} from '@/components/CinemaStory';
 
 /** The same gym, seen from a new position in each chapter: stills rendered from the hero scene, softened behind the DOM. */
-function Backdrop({scene}: {scene: string}) {
+function Backdrop({scene}: {scene: Scene}) {
   return <div className="scene-backdrop" aria-hidden="true">
-    <img className="theme-img theme-img-dark" src={`/assets/scenes/${scene}-dark.webp`} alt="" loading="lazy" decoding="async"/>
-    <img className="theme-img theme-img-light" src={`/assets/scenes/${scene}-light.webp`} alt="" loading="lazy" decoding="async"/>
+    <SceneImage scene={scene} sizes="(max-width: 720px) 60vw, 100vw"/>
   </div>;
 }
 
 export function HomePage({locale}:{locale:Locale}) {
-  const d=dictionaries[locale];const x=sections[locale];
+  const d=dictionaries[locale];const x=sections[locale];const jsonLd=websiteJsonLd(locale);
   const chapters:Chapter[]=[...x.s06.revisitLinks.map(([id,label],i)=>({id,num:`0${i+2}`,label})),{id:'entry',num:'06',label:x.s06.kicker}];
-  return <DocumentShell locale={locale} home><main id="main">
+  return <DocumentShell locale={locale} home>{jsonLd && <script type="application/ld+json" dangerouslySetInnerHTML={{__html:jsonLd}}/>}<main id="main">
     <Hero d={d}/>
     <CinemaStory chapters={chapters} label={d.toc}/>
     <SystemPath c={x.s02}/>

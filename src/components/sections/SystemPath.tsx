@@ -1,3 +1,4 @@
+import {SceneImage} from '@/components/SceneImage';
 import {CalendarDays, DoorOpen, Info, LayoutDashboard, UsersRound, type LucideIcon} from 'lucide-react';
 import type {SectionsCopy, StationIcon} from '@/content/sections';
 
@@ -13,8 +14,7 @@ export function SystemPath({c}: {c: SectionsCopy['s02']}) {
         <p className="s-lead" data-reveal-item>{c.lead}</p>
       </div>
       <figure className="s02-figure" data-reveal-item>
-        <img className="theme-img theme-img-dark" src="/assets/scenes/plates-dark.webp" alt={c.imageAlt} width={1200} height={1500} loading="lazy" decoding="async"/>
-        <img className="theme-img theme-img-light" src="/assets/scenes/plates-light.webp" alt="" width={1200} height={1500} loading="lazy" decoding="async"/>
+        <SceneImage scene="plates" sizes="(max-width: 900px) 100vw, 45vw" alt={c.imageAlt}/>
         <figcaption><span className="s02-chip">{c.imageLabel}</span><span>{c.imageNote}</span></figcaption>
       </figure>
       <div className="s02-path">
