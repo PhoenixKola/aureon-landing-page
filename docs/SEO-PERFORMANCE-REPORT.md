@@ -2,7 +2,7 @@
 
 ## SEO behaviour
 - Every page has localized `lang`, title and description. `canonical`, `hreflang` and the Open Graph URL/image are emitted only when `SITE_ORIGIN` is a verified HTTPS origin. Currently it is unset, so none are emitted.
-- Until `release:check` passes: pages are `noindex, nofollow`, `robots.txt` is `Disallow: /`, and the sitemap is an empty urlset (`scripts/generate-seo.mjs`).
+- Until `release:check` passes: pages are `noindex, nofollow`, `robots.txt` is `Disallow: /`, and the sitemap is an empty urlset (`app/robots.ts`, `app/sitemap.ts`).
 - The 404 is `noindex` in dev and in `out/404.html`. The sitemap never lists it, and the build-only helper route is removed from the export (checked by `check:export`).
 - **Static routes:** 3 homepages + 15 legal pages + `404.html`. 562 root-relative internal links across 21 exported HTML files all resolve (`npm run check:export`).
 - **Social image:** `public/assets/social-preview.webp` (1200×630, 45 KB), composed from the hero's final 3D frame.

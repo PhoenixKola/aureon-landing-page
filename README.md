@@ -4,7 +4,7 @@ This folder is **a real React application**, not the gym platform, a static HTML
 
 ## Start here
 
-Use **Node.js 20.9+** (Node 22 LTS recommended). Open this folder in VS Code:
+Use **Node.js 22.18+**. Open this folder in VS Code:
 
 ```bash
 npm install
@@ -16,7 +16,7 @@ Open **http://localhost:3000**. You can edit components under `src/components/*.
 ## Commands
 
 - `npm run dev` — Next dev server
-- `npm run build` — generate safe SEO artifacts, static output into `out/`, then the designed `out/404.html` (`scripts/finalize-404.mjs`)
+- `npm run build` — static output into `out/` (including `robots.txt` and `sitemap.xml`), then the designed `out/404.html` (`scripts/finalize-404.mjs`)
 - `npm run preview` — preview `out/` after building (unknown URLs get a real 404; `PREVIEW_CSP=1` applies the production CSP)
 - `npm run typecheck` — strict TypeScript check
 - `npm run lint` — project-specific static audit
@@ -34,7 +34,7 @@ Open **http://localhost:3000**. You can edit components under `src/components/*.
 
 ### Configuration
 
-Copy `.env.example` to `.env.local` **only when you have real values**. `APP_ENTRY_URL` is a real verified tenant Client Web entry URL, not an invented Aureon universal login. A missing URL hides the app CTA; everything else works in local preview. `SITE_ORIGIN` becomes absolute canonical + hreflang URLs *when valid*. The legal drafts remain labeled and unindexed until facts and qualified approvals are supplied; see `docs/LEGAL-FACTS-REQUEST.md`.
+Copy `.env.example` to `.env` or `.env.local` (both are read, by the build and by `release:check`) **only when you have real values**. `APP_ENTRY_URL` is a real verified tenant Client Web entry URL, not an invented Aureon universal login. A missing URL hides the app CTA; everything else works in local preview. `SITE_ORIGIN` becomes absolute canonical + hreflang URLs *when valid*. The legal drafts remain labeled and unindexed until facts and qualified approvals are supplied; see `docs/LEGAL-FACTS-REQUEST.md`.
 
 ### Visuals
 

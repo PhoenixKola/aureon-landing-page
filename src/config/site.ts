@@ -4,17 +4,24 @@ export function verifiedHttpsUrl(input?: string): string | null {
   try {
     const url = new URL(input.trim());
     if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash) return null;
-    if (/^(localhost|127\.|192\.168\.|10\.|.*\.(test|invalid|local))/.test(url.hostname) ||
-        /^example\.(com|org|net)$/.test(url.hostname) || /(^|\.)example\.(com|org|net)$/.test(url.hostname)) return null;
+    const host = url.hostname.toLowerCase();
+    // Names nobody can verify publicly: bare hosts, IP literals, reserved TLDs and the example.* domains.
+    if (!host.includes('.') || /^[\d.]+$/.test(host) || host.startsWith('[') ||
+        /\.(test|invalid|local|localhost|example|internal)$/.test(host) || /(^|\.)example\.(com|org|net)$/.test(host)) return null;
     return url.href.replace(/\/$/, '');
   } catch { return null; }
+}
+/** Canonical and hreflang URLs are built by appending paths, so the origin itself must not carry one. */
+export function verifiedOrigin(input?: string): string | null {
+  const url = verifiedHttpsUrl(input);
+  return url && new URL(url).pathname === '/' ? url : null;
 }
 function verifiedEmail(input?: string): string | null {
   const value = input?.trim();
   return value && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) && !/\.(test|invalid|example)$/i.test(value) ? value : null;
 }
 export const site = {
-  origin: verifiedHttpsUrl(process.env.SITE_ORIGIN),
+  origin: verifiedOrigin(process.env.SITE_ORIGIN),
   appEntryUrl: verifiedHttpsUrl(process.env.APP_ENTRY_URL),
   businessUrl: verifiedHttpsUrl(process.env.CLIENT_BUSINESS_WEBSITE_URL),
   contactEmail: verifiedEmail(process.env.PUBLIC_CONTACT_EMAIL),

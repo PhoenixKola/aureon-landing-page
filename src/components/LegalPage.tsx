@@ -3,15 +3,16 @@ import {DocumentShell} from '@/components/DocumentShell';
 import {LegalToc} from '@/components/LegalToc';
 import {dictionaries, policySlugs, type Locale, type PolicySlug} from '@/content/dictionary';
 import {pathFor} from '@/lib/routes';
-import {releaseReadyByConfig} from '@/lib/readiness';
+import {legalSections} from '@/lib/legal';
+import {releaseReady} from '@/lib/readiness';
 
 const SCENE: Record<PolicySlug, string> = {privacy: 'entrance', terms: 'plates', imprint: 'ceiling', disclaimer: 'bench', cookies: 'trainer'};
 const num = (i: number) => String(i + 1).padStart(2, '0');
 
 export function LegalPage({locale, slug}: {locale: Locale; slug: PolicySlug}) {
   const d = dictionaries[locale];
-  const chapters = d[`${slug}Sections`];
-  const status = releaseReadyByConfig ? d.approvedLabel : d.legalStatus;
+  const chapters = legalSections(locale, slug);
+  const status = releaseReady ? d.approvedLabel : d.legalStatus;
   return <DocumentShell locale={locale} slug={slug}><main id="main" className="legal">
     <section className="legal-hero">
       <div className="legal-hero-media" aria-hidden="true"><img src={`/assets/scenes/${SCENE[slug]}-dark.webp`} alt="" width={1200} height={1500} decoding="async"/></div>
@@ -20,7 +21,7 @@ export function LegalPage({locale, slug}: {locale: Locale; slug: PolicySlug}) {
         <h1>{d.legalTitles[slug]}</h1>
         <p className="legal-lead">{d.legalLead[slug]}</p>
         <p className="legal-meta">
-          <span className={releaseReadyByConfig ? 'legal-status' : 'legal-status is-draft'}>{status}</span>
+          <span className={releaseReady ? 'legal-status' : 'legal-status is-draft'}>{status}</span>
           <span>{d.lang}</span>
         </p>
         <nav className="legal-switch" aria-label={d.legal}>
@@ -31,7 +32,7 @@ export function LegalPage({locale, slug}: {locale: Locale; slug: PolicySlug}) {
     <div className="shell legal-body">
       <LegalToc chapters={chapters.map(([h]) => h)} label={d.toc} statusLabel={d.statusLabel} status={status}/>
       <article className="legal-article">
-        {!releaseReadyByConfig && <div className="draft-notice" role="note">
+        {!releaseReady && <div className="draft-notice" role="note">
           <FileWarning strokeWidth={1.7} aria-hidden="true"/>
           <div><strong>{d.draft}</strong><p>{d.draftBody}</p></div>
         </div>}

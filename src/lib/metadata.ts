@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { dictionaries, type Locale, type PolicySlug } from '@/content/dictionary';
 import { site } from '@/config/site';
 import { alternatesFor, pathFor } from '@/lib/routes';
-import { releaseReadyByConfig } from '@/lib/readiness';
+import { releaseReady } from '@/lib/readiness';
 
 export function metadataFor(locale: Locale, slug?: PolicySlug): Metadata {
   const dict = dictionaries[locale];
@@ -12,7 +12,7 @@ export function metadataFor(locale: Locale, slug?: PolicySlug): Metadata {
   const languages = site.origin ? Object.fromEntries(Object.entries(alternatesFor(slug)).map(([key,path]) => [key,site.origin + path])) : undefined;
   return {
     title, description,
-    robots: releaseReadyByConfig ? {index:true,follow:true} : {index:false,follow:false},
+    robots: releaseReady ? {index:true,follow:true} : {index:false,follow:false},
     alternates: site.origin ? {canonical, languages} : undefined,
     openGraph: { title, description, type:'website', locale:locale === 'sq'?'sq_AL':locale === 'it'?'it_IT':'en_US',
       url: canonical,
