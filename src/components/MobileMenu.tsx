@@ -19,13 +19,15 @@ export function MobileMenu({label, closeLabel, homeHref, homeLabel, children}: {
   const trigger = useRef<HTMLButtonElement>(null);
   const sheet = useRef<HTMLDivElement>(null);
   const restore = useRef(false);
-  useEffect(() => setMounted(true), []);
+  const closeTimer = useRef(0);
+  useEffect(() => { setMounted(true); return () => window.clearTimeout(closeTimer.current); }, []);
 
   const close = useCallback((restoreFocus = true) => {
     restore.current = restoreFocus;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { setOpen(false); return; }
     setClosing(true);
-    window.setTimeout(() => { setOpen(false); setClosing(false); }, 260);
+    window.clearTimeout(closeTimer.current);
+    closeTimer.current = window.setTimeout(() => { setOpen(false); setClosing(false); }, 260);
   }, []);
 
   useEffect(() => {

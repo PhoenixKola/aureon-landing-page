@@ -23,7 +23,7 @@ export function HomePage({locale}:{locale:Locale}) {
   const chapters:Chapter[]=[...x.s06.revisitLinks.map(([id,label],i)=>({id,num:`0${i+2}`,label})),{id:'entry',num:'06',label:x.s06.kicker}];
   return <DocumentShell locale={locale} home><main id="main">
     <Hero d={d}/>
-    <CinemaStory chapters={chapters} label={x.s06.revisit}/>
+    <CinemaStory chapters={chapters} label={d.toc}/>
     <SystemPath c={x.s02}/>
     <section className="s03 section-padding" id="connected" aria-labelledby="s03-title" data-reveal="fade"><Backdrop scene="entrance"/><div className="shell">
       <header className="s-head"><p className="eyebrow s-kicker" data-reveal-item><span className="s-num">03</span><span className="s-rule"/>{x.s03.kicker}</p>

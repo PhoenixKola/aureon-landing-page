@@ -21,10 +21,10 @@ export function FinalCta({c, appEntryUrl}: {c: SectionsCopy['s06']; appEntryUrl:
               : <MagneticLink href="#platform" className="s06-cta"><span>{c.explore}</span><span className="s06-cta-icon"><ArrowRight strokeWidth={1.9} aria-hidden="true"/></span></MagneticLink>}
           </div>
           {!appEntryUrl && <p className="s06-preview" data-reveal-item><Info strokeWidth={1.8} aria-hidden="true"/>{c.previewNote}</p>}
-          <nav className="s06-revisit" aria-label={c.revisit} data-reveal-item>
+          <div className="s06-revisit" role="group" aria-label={c.revisit} data-reveal-item>
             <span className="s06-revisit-label">{c.revisit}</span>
             {c.revisitLinks.map(([id, label], i) => <a key={id} href={`#${id}`}><b>0{i + 2}</b>{label}<ArrowDown strokeWidth={1.8} aria-hidden="true"/></a>)}
-          </nav>
+          </div>
         </div>
         <DayNightFigure caption={c.caption} times={['07:10', '22:00']}/>
       </div>

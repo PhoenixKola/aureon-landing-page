@@ -22,7 +22,7 @@ export function ThemeToggle({label, modes, showLabel = false}: {label: string; m
     try { window.localStorage.setItem('aureon-theme', next); } catch { /* storage may be blocked */ }
   }
   const text = `${label}: ${modes[mode]}`;
-  return <button type="button" className={`theme-toggle${showLabel ? ' with-label' : ''}`} aria-label={text} title={text} aria-pressed={mode === 'dark'} onClick={toggle}>
+  return <button type="button" className={`theme-toggle${showLabel ? ' with-label' : ''}`} aria-label={text} title={text} onClick={toggle}>
     <span className="theme-icons" aria-hidden="true">
       <Sun className="ti ti-light" strokeWidth={1.6}/>
       <Moon className="ti ti-dark" strokeWidth={1.6}/>

@@ -26,7 +26,7 @@ export function ProductTheatre({c}: {c: SectionsCopy['s03']}) {
 
   return <div className="theatre" style={{['--role' as string]: active}}>
     <div className="theatre-rail">
-      <div className="theatre-tabs" role="tablist" aria-label={c.selector} aria-orientation="vertical">
+      <div className="theatre-tabs" role="tablist" aria-label={c.selector}>
         <span className="theatre-track" aria-hidden="true"/>
         {c.roles.map((r, i) => {
           const Icon = ROLE_ICONS[r.id];

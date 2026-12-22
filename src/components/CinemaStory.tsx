@@ -18,6 +18,7 @@ export function CinemaStory({chapters, label}: {chapters: Chapter[]; label: stri
     const runway = document.querySelector<HTMLElement>('.hero-runway');
     const rail = railRef.current;
     const els = chapters.map(c => document.getElementById(c.id));
+    const footer = document.querySelector('.footer');
     const reduce = matchMedia('(prefers-reduced-motion: reduce)');
     let frame = 0, lastStory = -1;
 
@@ -38,7 +39,8 @@ export function CinemaStory({chapters, label}: {chapters: Chapter[]; label: stri
       if (rail) {
         let current = -1;
         els.forEach((el, i) => { if (el && el.getBoundingClientRect().top < vh * 0.45) current = i; });
-        rail.toggleAttribute('data-on', current >= 0);
+        const overFooter = !!footer && footer.getBoundingClientRect().top < vh * 0.7;
+        rail.toggleAttribute('data-on', current >= 0 && !overFooter);
         rail.querySelectorAll('a').forEach((a, i) => {
           if (i === current) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
           a.toggleAttribute('data-lit', i <= current);
@@ -59,6 +61,6 @@ export function CinemaStory({chapters, label}: {chapters: Chapter[]; label: stri
   }, [chapters]);
 
   return <nav ref={railRef} className="chapter-rail" aria-label={label}>
-    <ol>{chapters.map(c => <li key={c.id}><a href={`#${c.id}`}><b>{c.num}</b><span>{c.label}</span></a></li>)}</ol>
+    <ol>{chapters.map(c => <li key={c.id}><a href={`#${c.id}`}><span><b>{c.num}</b>{c.label}</span></a></li>)}</ol>
   </nav>;
 }

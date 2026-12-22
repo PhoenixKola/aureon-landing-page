@@ -18,19 +18,21 @@ export function SiteFooter({locale, slug}: {locale: Locale; slug?: PolicySlug}) 
           <p className="footer-tagline">{x.footer.tagline}</p>
           <p className="footer-note">{d.footerNote}</p>
         </div>
-        <nav className="footer-col" id="footer-nav" aria-label={x.footer.platform}>
+        <nav className="footer-nav" aria-label={d.footerNav}>
+        <div className="footer-col" id="footer-nav" role="group" aria-label={x.footer.platform}>
           <p className="footer-label">{x.footer.platform}</p>
           {platformLinks.map(([id, label]) => <a key={id} href={`${home}#${id}`}>{label}</a>)}
           {site.contactEmail && <a href={`mailto:${site.contactEmail}`}><Mail strokeWidth={1.7} aria-hidden="true"/>{d.contact}</a>}
-          {site.businessUrl && <a href={site.businessUrl} target="_blank" rel="noopener noreferrer">Website<ArrowUpRight strokeWidth={1.7} aria-hidden="true"/></a>}
-        </nav>
-        <nav className="footer-col" aria-label={d.legal}>
+          {site.businessUrl && <a href={site.businessUrl} target="_blank" rel="noopener noreferrer">{d.website}<ArrowUpRight strokeWidth={1.7} aria-hidden="true"/></a>}
+        </div>
+        <div className="footer-col" role="group" aria-label={d.legal}>
           <p className="footer-label">{d.legal}</p>
           {policySlugs.map(s => <a key={s} href={pathFor(locale, s)} aria-current={s === slug ? 'page' : undefined}>{d.legalTitles[s]}</a>)}
-        </nav>
-        <nav className="footer-col" aria-label={x.footer.language}>
+        </div>
+        <div className="footer-col" role="group" aria-label={x.footer.language}>
           <p className="footer-label">{x.footer.language}</p>
           {locales.map(l => <a key={l} href={pathFor(l, slug)} hrefLang={l} lang={l} aria-current={l === locale ? 'page' : undefined}><b>{l.toUpperCase()}</b>{dictionaries[l].lang}</a>)}
+        </div>
         </nav>
       </div>
       <div className="footer-bottom">

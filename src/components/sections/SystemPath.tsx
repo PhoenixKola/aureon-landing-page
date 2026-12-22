@@ -15,7 +15,7 @@ export function SystemPath({c}: {c: SectionsCopy['s02']}) {
       <figure className="s02-figure" data-reveal-item>
         <img className="theme-img theme-img-dark" src="/assets/scenes/plates-dark.webp" alt={c.imageAlt} width={1200} height={1500} loading="lazy" decoding="async"/>
         <img className="theme-img theme-img-light" src="/assets/scenes/plates-light.webp" alt="" width={1200} height={1500} loading="lazy" decoding="async"/>
-        <figcaption><span className="s02-chip">01 · {c.imageLabel}</span><span>{c.imageNote}</span></figcaption>
+        <figcaption><span className="s02-chip">{c.imageLabel}</span><span>{c.imageNote}</span></figcaption>
       </figure>
       <div className="s02-path">
         <p className="s02-path-label" data-reveal-item>{c.pathLabel}</p>
@@ -23,7 +23,7 @@ export function SystemPath({c}: {c: SectionsCopy['s02']}) {
           {c.stations.map((s, i) => {
             const Icon = ICONS[s.icon];
             return <li key={s.title} className="s02-station" data-reveal-item style={{['--i' as string]: i + 3}}>
-              <span className="s02-station-head"><span className="s02-node" aria-hidden="true"><Icon strokeWidth={1.6}/></span><span className="s02-step">0{i + 2}</span></span>
+              <span className="s02-station-head"><span className="s02-node" aria-hidden="true"><Icon strokeWidth={1.6}/></span></span>
               <h3>{s.title}</h3>
               <p>{s.text}</p>
               <ul className="s02-who">{s.who.map(w => <li key={w}>{w}</li>)}</ul>
