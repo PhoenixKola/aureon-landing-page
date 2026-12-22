@@ -35,9 +35,22 @@ export interface SectionsCopy {
     kicker: string; title: string; lead: string; disclosure: string; selector: string; anatomy: string;
     roles: [ProductRole, ProductRole, ProductRole];
     ui: {
-      member: { today: string; greeting: string; nextClass: string; className: string; classMeta: string; appointment: string; appointmentName: string; appointmentMeta: string; progress: string; progressNote: string; book: string; bookings: string; bookingList: [string, string][]; tabs: [string, string, string, string, string] };
-      desk: { app: string; nav: string[]; view: string; today: string; columns: [string, string, string]; statuses: [string, string, string, string]; classes: string; classList: [string, string][]; notice: string; noticeText: string };
-      manager: { app: string; nav: string[]; view: string; week: string; notices: [string, string, string]; chartA: string; chartB: string; staff: string; staffRows: [string, string, string] };
+      shell: { tagline: string; product: string; language: string; status: string; statusNote: string };
+      member: { today: string; next: string; className: string; classMeta: string; week: string; access: string; training: string; pass: string; book: string; appointment: string; appointmentName: string; appointmentMeta: string; confirmed: string; bookings: string; bookingList: [string, string][]; tabs: [string, string, string, string, string] };
+      desk: {
+        nav: string[]; kicker: string; club: string; shift: string; hours: string;
+        waiting: string; waitingText: string; queues: [string, string, string, string]; go: string;
+        door: string; doorRows: [string, string][]; doorOpen: string;
+        goals: string; goalsTitle: string; goalsText: string; pace: string; rhythm: string; rhythmNote: string;
+        work: string; workTitle: string; workBadge: string; who: string; whoKind: string; when: string;
+        next: string; headline: string; facts: [string, string][]; accept: string; refuse: string; then: string; thenRow: [string, string];
+      };
+      manager: {
+        nav: string[]; kicker: string; title: string; versus: string; legend: [string, string, string]; means: string;
+        decide: string; lead: string; leadNote: string; leadGo: string; queue: [string, string][];
+        club: string; clubTitle: string; segments: [string, string, string, string]; trend: string; trendFrom: string; trendTo: string;
+        presence: string; presenceTitle: string; zones: [string, string, string]; zonesNote: string;
+      };
     };
   };
   s04: {
@@ -81,16 +94,31 @@ export const sections: Record<Locale, SectionsCopy> = {
       anatomy: 'What you’re looking at',
       roles: [
         {id: 'member', tab: 'Member', hint: 'In the app', eyebrow: 'MEMBER EXPERIENCE', title: 'Your training, within reach.', text: 'Classes, bookings, trainer appointments and progress, organised around one member’s week.',
-          callouts: [{title: 'Next class', text: 'Booked sessions appear first, with time and place.'}, {title: 'Trainer appointment', text: 'Personal-trainer time sits beside the class timetable.'}, {title: 'Member sections', text: 'Dashboard, Training, Agenda, Bookings and Profile, the member’s own navigation.'}]},
-        {id: 'desk', tab: 'Front desk', hint: 'At reception', eyebrow: 'FRONT DESK', title: 'The details that shape a welcome.', text: 'Entries, member records, memberships and the till: the desk’s day in the order reception actually uses it.',
-          callouts: [{title: 'Entries', text: 'Each arrival is listed with the membership status the desk needs to see.'}, {title: 'Today’s classes', text: 'The day’s timetable stays in view while people check in.'}, {title: 'Notices', text: 'Items such as renewals to verify are raised for the desk to handle.'}]},
+          callouts: [{title: 'What’s next', text: 'The next booked class opens the day, with the club card one tap away.'}, {title: 'Trainer appointment', text: 'Personal-trainer time sits beside the class bookings.'}, {title: 'Member sections', text: 'Today, Agenda, Card, Training and Profile, the member’s own navigation.'}]},
+        {id: 'desk', tab: 'Front desk', hint: 'At reception', eyebrow: 'FRONT DESK', title: 'The details that shape a welcome.', text: 'Who is waiting, who just came in and what to answer next: the desk’s day in one view.',
+          callouts: [{title: 'What’s waiting', text: 'Rewards, guests, credentials and appointments gather in one queue.'}, {title: 'Entries', text: 'Each arrival is recorded as it happens, including anyone refused.'}, {title: 'To handle', text: 'The next request opens in full, ready to accept or refuse.'}]},
         {id: 'manager', tab: 'Management', hint: 'In the office', eyebrow: 'CLUB MANAGEMENT', title: 'See how the whole club fits.', text: 'Members, memberships, staff, till closures and complaints: the manager reads the club rather than running the desk.',
-          callouts: [{title: 'This week', text: 'Notices like a ready weekly report or an uncovered shift come to the manager.'}, {title: 'Overview', text: 'Operational views summarise the club. Shown here without data.'}, {title: 'Manager sections', text: 'Staff, Cash report, Closures and Complaints sit in the manager’s own navigation.'}]},
+          callouts: [{title: 'The month so far', text: 'Takings read against the same stretch of last month and the target.'}, {title: 'To decide', text: 'Complaints, leave and privacy requests that need the manager’s answer.'}, {title: 'The club in numbers', text: 'Memberships by state and how the register moves. Shape only, no real figures.'}]},
       ],
       ui: {
-        member: {today: 'Today', greeting: 'Your week at the club', nextClass: 'Next class', className: 'Strength foundations', classMeta: '18:30 · Studio 2', appointment: 'Trainer appointment', appointmentName: 'Programme review', appointmentMeta: 'Thu · 09:15', progress: 'Progress', progressNote: 'Training log', book: 'Book', bookings: 'Upcoming bookings', bookingList: [['Mobility', 'Sat · 10:00'], ['Indoor cycling', 'Mon · 19:00']], tabs: ['Dashboard', 'Training', 'Agenda', 'Bookings', 'Profile']},
-        desk: {app: 'Reception', nav: ['Dashboard', 'Members', 'Memberships', 'CRM', 'Till', 'Entries', 'Classes', 'Tasks'], view: 'Entries', today: 'Today', columns: ['Member', 'Time', 'Status'], statuses: ['Active', 'Renewal to verify', 'Active', 'Class booked'], classes: 'Today’s classes', classList: [['07:00', 'Mobility'], ['12:30', 'Functional circuit'], ['18:30', 'Strength foundations'], ['20:00', 'Indoor cycling']], notice: 'Renewals to verify', noticeText: 'Review before the evening shift'},
-        manager: {app: 'Manager', nav: ['Dashboard', 'Members', 'Missed', 'Memberships', 'Staff', 'Cash report', 'Tasks', 'Calendar', 'Closures', 'Complaints'], view: 'Dashboard', week: 'This week', notices: ['Weekly report ready', 'Shift uncovered tomorrow', 'Till closures to read'], chartA: 'Memberships', chartB: 'Entries by hour', staff: 'Staff on shift', staffRows: ['Reception', 'Course coordinator', 'Personal trainer']},
+        shell: {tagline: 'Gym Platform', product: 'Product', language: 'English', status: 'Operational', statusNote: 'Checked just now'},
+        member: {today: 'Today', next: 'Next · Today', className: 'Strength foundations', classMeta: '18:30 · Studio 2', week: 'week', access: 'You can enter', training: 'Training plan ready', pass: 'Show my card', book: 'Book', appointment: 'Trainer appointment', appointmentName: 'Programme review', appointmentMeta: 'Thu · 09:15', confirmed: 'Confirmed', bookings: 'Upcoming bookings', bookingList: [['Mobility', 'Sat · 10:00'], ['Indoor cycling', 'Mon · 19:00']], tabs: ['Today', 'Agenda', 'Card', 'Training', 'Profile']},
+        desk: {
+          nav: ['Dashboard', 'Members', 'Memberships', 'CRM', 'Till', 'Entries', 'Classes', 'Tasks', 'Challenges', 'Sales', 'Time off'],
+          kicker: 'Desk · Today', club: 'Your club', shift: 'Shift open since 14:00', hours: 'Open until 22:00',
+          waiting: 'Waiting at the desk', waitingText: 'things to do', queues: ['Rewards', 'Guests', 'Credentials', 'Appointments'], go: 'Work the queue',
+          door: 'Entries today', doorRows: [['18:01', 'Member · class'], ['17:56', 'Guest of a member'], ['17:49', 'Member · open gym'], ['17:42', 'Refused · expired']], doorOpen: 'Open Entries',
+          goals: 'Objectives set by the manager', goalsTitle: '2 of 3', goalsText: 'One objective still open.', pace: 'On track', rhythm: 'Today’s rhythm', rhythmNote: 'Entries per hour. The peak is at 08:00.',
+          work: 'The desk, right now', workTitle: 'To handle', workBadge: '5 waiting', who: 'Appointment request', whoKind: 'Member', when: 'Thu · 09:15',
+          next: 'Next at the desk', headline: 'Programme review', facts: [['With', 'Personal trainer'], ['Waiting', 'since 16:40']], accept: 'Accept', refuse: 'Refuse', then: 'Then 1 queued', thenRow: ['First assessment', 'Fri · 17:00'],
+        },
+        manager: {
+          nav: ['Dashboard', 'Members', 'Missed', 'Memberships', 'Staff', 'Accounting', 'Stock', 'Tasks', 'Calendar', 'Closures', 'Complaints'],
+          kicker: 'Your club · Day 16 of 30', title: 'Ahead of last month', versus: 'Takings, over the same stretch', legend: ['Taken', 'Last month, same stretch', 'Target'], means: 'Amounts are left out of this illustration.',
+          decide: 'To decide', lead: '2 complaints to close', leadNote: 'Both were reported at the desk.', leadGo: 'Open', queue: [['1 leave request', 'Waiting for your answer'], ['Privacy requests', 'None open']],
+          club: 'Numbers, not lists', clubTitle: 'The club’s members', segments: ['Active', 'Expiring', 'Frozen', 'Not renewed'], trend: 'The register, twelve weeks', trendFrom: '12 weeks ago', trendTo: 'Now',
+          presence: 'In the club now', presenceTitle: 'Attendance and rooms', zones: ['Weights floor', 'Functional area', 'Studio 2'], zonesNote: 'How full each room is',
+        },
       },
     },
     s04: {
@@ -164,16 +192,31 @@ export const sections: Record<Locale, SectionsCopy> = {
       anatomy: 'Çfarë po shihni',
       roles: [
         {id: 'member', tab: 'Anëtari', hint: 'Në aplikacion', eyebrow: 'PËRVOJA E ANËTARIT', title: 'Stërvitja juaj, gjithmonë pranë.', text: 'Klasat, rezervimet, takimet me trajnerin dhe progresi, të organizuara rreth javës së një anëtari.',
-          callouts: [{title: 'Klasa e radhës', text: 'Seancat e rezervuara shfaqen të parat, me orë dhe vend.'}, {title: 'Takimi me trajnerin', text: 'Koha me trajnerin personal qëndron pranë orarit të klasave.'}, {title: 'Seksionet e anëtarit', text: 'Paneli, Stërvitja, Agjenda, Rezervimet dhe Profili, navigimi i vetë anëtarit.'}]},
-        {id: 'desk', tab: 'Recepsioni', hint: 'Në sportel', eyebrow: 'RECEPSIONI', title: 'Detajet që krijojnë mirëpritjen.', text: 'Hyrjet, kartelat e anëtarëve, anëtarësimet dhe arka: dita e recepsionit në rendin që e përdor realisht.',
-          callouts: [{title: 'Hyrjet', text: 'Çdo mbërritje shfaqet me statusin e anëtarësimit që i duhet recepsionit.'}, {title: 'Klasat e sotme', text: 'Orari i ditës mbetet i dukshëm ndërsa njerëzit hyjnë.'}, {title: 'Njoftimet', text: 'Çështje si rinovimet për t’u verifikuar i dalin recepsionit për t’i trajtuar.'}]},
+          callouts: [{title: 'Çfarë vjen më pas', text: 'Klasa e rezervuar hap ditën, me kartën e palestrës vetëm një prekje larg.'}, {title: 'Takimi me trajnerin', text: 'Koha me trajnerin personal qëndron pranë rezervimeve të klasave.'}, {title: 'Seksionet e anëtarit', text: 'Sot, Axhenda, Karta, Stërvitja dhe Profili, navigimi i vetë anëtarit.'}]},
+        {id: 'desk', tab: 'Recepsioni', hint: 'Në sportel', eyebrow: 'RECEPSIONI', title: 'Detajet që krijojnë mirëpritjen.', text: 'Kush pret, kush sapo hyri dhe çfarë duhet përgjigjur më pas: dita e recepsionit në një pamje.',
+          callouts: [{title: 'Çfarë pret', text: 'Shpërblimet, të ftuarit, kredencialet dhe takimet mblidhen në një radhë.'}, {title: 'Hyrjet', text: 'Çdo mbërritje regjistrohet në çast, përfshirë këdo që refuzohet.'}, {title: 'Për t’u trajtuar', text: 'Kërkesa e radhës hapet e plotë, gati për t’u pranuar ose refuzuar.'}]},
         {id: 'manager', tab: 'Drejtimi', hint: 'Në zyrë', eyebrow: 'DREJTIMI I PALESTRËS', title: 'Gjithçka në një pamje më të qartë.', text: 'Anëtarët, anëtarësimet, stafi, mbylljet e arkës dhe ankesat: menaxheri e lexon palestrën, nuk e drejton sportelin.',
-          callouts: [{title: 'Këtë javë', text: 'Njoftime si raporti javor gati ose një turn i pambuluar i vijnë menaxherit.'}, {title: 'Përmbledhja', text: 'Pamjet operacionale përmbledhin palestrën. Këtu pa të dhëna.'}, {title: 'Seksionet e menaxherit', text: 'Stafi, Raporti i arkës, Mbylljet dhe Ankesat janë në navigimin e menaxherit.'}]},
+          callouts: [{title: 'Muaji deri tani', text: 'Arkëtimet krahasohen me të njëjtën periudhë të muajit të kaluar dhe me objektivin.'}, {title: 'Për t’u vendosur', text: 'Ankesat, mungesat dhe kërkesat e privatësisë që presin përgjigjen e menaxherit.'}, {title: 'Palestra në numra', text: 'Anëtarësimet sipas gjendjes dhe lëvizja e regjistrit. Vetëm forma, pa shifra reale.'}]},
       ],
       ui: {
-        member: {today: 'Sot', greeting: 'Java juaj në palestër', nextClass: 'Klasa e radhës', className: 'Bazat e forcës', classMeta: '18:30 · Studio 2', appointment: 'Takim me trajnerin', appointmentName: 'Rishikimi i programit', appointmentMeta: 'Enj · 09:15', progress: 'Progresi', progressNote: 'Ditari i stërvitjes', book: 'Rezervo', bookings: 'Rezervimet e ardhshme', bookingList: [['Lëvizshmëri', 'Sht · 10:00'], ['Çiklizëm në sallë', 'Hën · 19:00']], tabs: ['Paneli', 'Stërvitja', 'Agjenda', 'Rezervimet', 'Profili']},
-        desk: {app: 'Recepsioni', nav: ['Paneli', 'Anëtarët', 'Anëtarësimet', 'CRM', 'Arka', 'Hyrjet', 'Klasat', 'Detyrat'], view: 'Hyrjet', today: 'Sot', columns: ['Anëtari', 'Ora', 'Statusi'], statuses: ['Aktiv', 'Rinovim për verifikim', 'Aktiv', 'Klasë e rezervuar'], classes: 'Klasat e sotme', classList: [['07:00', 'Lëvizshmëri'], ['12:30', 'Qark funksional'], ['18:30', 'Bazat e forcës'], ['20:00', 'Çiklizëm në sallë']], notice: 'Rinovime për t’u verifikuar', noticeText: 'Kontrolloni para turnit të mbrëmjes'},
-        manager: {app: 'Menaxheri', nav: ['Paneli', 'Anëtarët', 'Të humburit', 'Anëtarësimet', 'Stafi', 'Raporti i arkës', 'Detyrat', 'Kalendari', 'Mbylljet', 'Ankesat'], view: 'Paneli', week: 'Këtë javë', notices: ['Raporti javor është gati', 'Turn i pambuluar nesër', 'Mbyllje arke për t’u lexuar'], chartA: 'Anëtarësimet', chartB: 'Hyrjet sipas orës', staff: 'Stafi në turn', staffRows: ['Recepsioni', 'Koordinatori i kurseve', 'Trajneri personal']},
+        shell: {tagline: 'Platformë fitnesi', product: 'Produkti', language: 'Shqip', status: 'Në punë', statusNote: 'Kontrolluar tani'},
+        member: {today: 'Sot', next: 'E radhës · Sot', className: 'Bazat e forcës', classMeta: '18:30 · Studio 2', week: 'javë', access: 'Mund të hyni', training: 'Programi është gati', pass: 'Shfaq kartën', book: 'Rezervo', appointment: 'Takim me trajnerin', appointmentName: 'Rishikimi i programit', appointmentMeta: 'Enj · 09:15', confirmed: 'Konfirmuar', bookings: 'Rezervimet e ardhshme', bookingList: [['Lëvizshmëri', 'Sht · 10:00'], ['Çiklizëm në sallë', 'Hën · 19:00']], tabs: ['Sot', 'Axhenda', 'Karta', 'Stërvitja', 'Profili']},
+        desk: {
+          nav: ['Paneli', 'Anëtarët', 'Anëtarësimet', 'CRM', 'Arka', 'Hyrjet', 'Klasat', 'Detyrat', 'Sfida', 'Shitjet', 'Pushimet'],
+          kicker: 'Recepsioni · Sot', club: 'Palestra juaj', shift: 'Turni i hapur që nga 14:00', hours: 'Hapur deri në 22:00',
+          waiting: 'Në pritje në recepsion', waitingText: 'gjëra për t’u bërë', queues: ['Shpërblime', 'Të ftuar', 'Kredenciale', 'Takime'], go: 'Menaxho radhën',
+          door: 'Hyrjet sot', doorRows: [['18:01', 'Anëtar · klasë'], ['17:56', 'I ftuar i një anëtari'], ['17:49', 'Anëtar · sallë e lirë'], ['17:42', 'Refuzuar · skaduar']], doorOpen: 'Hap Hyrjet',
+          goals: 'Objektivat nga menaxheri', goalsTitle: '2 nga 3', goalsText: 'Një objektiv ende i hapur.', pace: 'Në rrugë', rhythm: 'Ritmi i sotshëm', rhythmNote: 'Hyrje në orë. Kulmi është në 08:00.',
+          work: 'Recepsioni, tani', workTitle: 'Për t’u trajtuar', workBadge: '5 në pritje', who: 'Kërkesë për takim', whoKind: 'Anëtar', when: 'Enj · 09:15',
+          next: 'I radhës në recepsion', headline: 'Rishikimi i programit', facts: [['Me', 'Trajner personal'], ['Në pritje', 'që nga 16:40']], accept: 'Prano', refuse: 'Refuzo', then: 'Pastaj 1 në radhë', thenRow: ['Vlerësimi i parë', 'Pre · 17:00'],
+        },
+        manager: {
+          nav: ['Paneli', 'Anëtarët', 'Të humburit', 'Anëtarësimet', 'Stafi', 'Kontabiliteti', 'Depoja', 'Detyrat', 'Kalendari', 'Mbylljet', 'Ankesat'],
+          kicker: 'Palestra juaj · Dita 16 nga 30', title: 'Përpara muajit të kaluar', versus: 'Arkëtimet, në të njëjtën periudhë', legend: ['Arkëtuar', 'Muaji i kaluar, njëjta periudhë', 'Objektivi'], means: 'Shumat nuk shfaqen në këtë ilustrim.',
+          decide: 'Për t’u vendosur', lead: '2 ankesa për t’u mbyllur', leadNote: 'Të dyja u raportuan në recepsion.', leadGo: 'Hap', queue: [['1 kërkesë mungese', 'Në pritje të përgjigjes suaj'], ['Kërkesa privatësie', 'Asnjë e hapur']],
+          club: 'Numra, jo lista', clubTitle: 'Anëtarët e palestrës', segments: ['Aktivë', 'Në skadim', 'Të ngrirë', 'Të parinovuar'], trend: 'Regjistri, dymbëdhjetë javë', trendFrom: '12 javë më parë', trendTo: 'Tani',
+          presence: 'Në palestër tani', presenceTitle: 'Frekuenca dhe sallat', zones: ['Salla e peshave', 'Zona funksionale', 'Studio 2'], zonesNote: 'Sa e mbushur është çdo sallë',
+        },
       },
     },
     s04: {
@@ -247,16 +290,31 @@ export const sections: Record<Locale, SectionsCopy> = {
       anatomy: 'Cosa stai guardando',
       roles: [
         {id: 'member', tab: 'Socio', hint: 'Nell’app', eyebrow: 'ESPERIENZA SOCIO', title: 'Il tuo allenamento, a portata di mano.', text: 'Corsi, prenotazioni, appuntamenti con il trainer e progressi, organizzati attorno alla settimana del socio.',
-          callouts: [{title: 'Prossimo corso', text: 'Le sessioni prenotate compaiono per prime, con orario e sala.'}, {title: 'Appuntamento con il trainer', text: 'Il tempo con il personal trainer sta accanto al palinsesto.'}, {title: 'Sezioni del socio', text: 'Dashboard, Allenamento, Agenda, Prenotazioni e Profilo: la navigazione del socio.'}]},
-        {id: 'desk', tab: 'Reception', hint: 'Al banco', eyebrow: 'RECEPTION', title: 'I dettagli di una buona accoglienza.', text: 'Ingressi, schede soci, abbonamenti e cassa: la giornata del banco nell’ordine in cui la reception la usa davvero.',
-          callouts: [{title: 'Ingressi', text: 'Ogni arrivo compare con lo stato dell’abbonamento che serve alla reception.'}, {title: 'Corsi di oggi', text: 'Il palinsesto del giorno resta visibile mentre le persone entrano.'}, {title: 'Avvisi', text: 'Voci come i rinnovi da verificare vengono segnalate alla reception.'}]},
+          callouts: [{title: 'Cosa viene dopo', text: 'Il prossimo corso prenotato apre la giornata, con la tessera a un tocco.'}, {title: 'Appuntamento con il trainer', text: 'Il tempo con il personal trainer sta accanto alle prenotazioni dei corsi.'}, {title: 'Sezioni del socio', text: 'Oggi, Agenda, Tessera, Allenamento e Profilo: la navigazione del socio.'}]},
+        {id: 'desk', tab: 'Reception', hint: 'Al banco', eyebrow: 'RECEPTION', title: 'I dettagli di una buona accoglienza.', text: 'Chi aspetta, chi è appena entrato e a cosa rispondere dopo: la giornata del banco in un’unica vista.',
+          callouts: [{title: 'Cosa è in attesa', text: 'Premi, ospiti, credenziali e appuntamenti si raccolgono in un’unica coda.'}, {title: 'Ingressi', text: 'Ogni arrivo viene registrato sul momento, compreso chi viene respinto.'}, {title: 'Da gestire', text: 'La prossima richiesta si apre per intero, pronta da accettare o rifiutare.'}]},
         {id: 'manager', tab: 'Direzione', hint: 'In ufficio', eyebrow: 'GESTIONE DEL CLUB', title: 'Una visione più chiara di ogni attività.', text: 'Soci, abbonamenti, staff, chiusure di cassa e reclami: il manager legge il club invece di gestire il banco.',
-          callouts: [{title: 'Questa settimana', text: 'Avvisi come il report settimanale pronto o un turno scoperto arrivano al manager.'}, {title: 'Panoramica', text: 'Le viste operative riassumono il club. Qui senza dati.'}, {title: 'Sezioni del manager', text: 'Staff, Report cassa, Chiusure e Reclami sono nella navigazione del manager.'}]},
+          callouts: [{title: 'Il mese finora', text: 'Gli incassi si leggono sullo stesso tratto del mese scorso e sull’obiettivo.'}, {title: 'Da decidere', text: 'Reclami, assenze e richieste privacy che aspettano la risposta del manager.'}, {title: 'Il club in numeri', text: 'Gli abbonamenti per stato e l’andamento del registro. Solo la forma, nessuna cifra reale.'}]},
       ],
       ui: {
-        member: {today: 'Oggi', greeting: 'La tua settimana al club', nextClass: 'Prossimo corso', className: 'Fondamentali di forza', classMeta: '18:30 · Sala 2', appointment: 'Appuntamento con il trainer', appointmentName: 'Revisione della scheda', appointmentMeta: 'Gio · 09:15', progress: 'Progressi', progressNote: 'Diario di allenamento', book: 'Prenota', bookings: 'Prossime prenotazioni', bookingList: [['Mobilità', 'Sab · 10:00'], ['Indoor cycling', 'Lun · 19:00']], tabs: ['Dashboard', 'Allenamento', 'Agenda', 'Prenotazioni', 'Profilo']},
-        desk: {app: 'Reception', nav: ['Dashboard', 'Soci', 'Abbonamenti', 'CRM', 'Cassa', 'Ingressi', 'Corsi', 'Attività'], view: 'Ingressi', today: 'Oggi', columns: ['Socio', 'Ora', 'Stato'], statuses: ['Attivo', 'Rinnovo da verificare', 'Attivo', 'Corso prenotato'], classes: 'Corsi di oggi', classList: [['07:00', 'Mobilità'], ['12:30', 'Circuito funzionale'], ['18:30', 'Fondamentali di forza'], ['20:00', 'Indoor cycling']], notice: 'Rinnovi da verificare', noticeText: 'Da controllare prima del turno serale'},
-        manager: {app: 'Manager', nav: ['Dashboard', 'Soci', 'Mancati', 'Abbonamenti', 'Staff', 'Report cassa', 'Attività', 'Calendario', 'Chiusure', 'Reclami'], view: 'Dashboard', week: 'Questa settimana', notices: ['Report settimanale pronto', 'Turno scoperto domani', 'Chiusure di cassa da leggere'], chartA: 'Abbonamenti', chartB: 'Ingressi per ora', staff: 'Staff in turno', staffRows: ['Reception', 'Coordinatore Corsi', 'Personal Trainer']},
+        shell: {tagline: 'Piattaforma fitness', product: 'Prodotto', language: 'Italiano', status: 'Operativo', statusNote: 'Verificato ora'},
+        member: {today: 'Oggi', next: 'Prossimo · Oggi', className: 'Fondamentali di forza', classMeta: '18:30 · Sala 2', week: 'settimana', access: 'Puoi entrare', training: 'Scheda pronta', pass: 'Mostra la tessera', book: 'Prenota', appointment: 'Appuntamento con il trainer', appointmentName: 'Revisione della scheda', appointmentMeta: 'Gio · 09:15', confirmed: 'Confermato', bookings: 'Prossime prenotazioni', bookingList: [['Mobilità', 'Sab · 10:00'], ['Indoor cycling', 'Lun · 19:00']], tabs: ['Oggi', 'Agenda', 'Tessera', 'Allenamento', 'Profilo']},
+        desk: {
+          nav: ['Dashboard', 'Soci', 'Abbonamenti', 'CRM', 'Cassa', 'Ingressi', 'Corsi', 'Attività', 'Sfide', 'Vendite', 'Ferie e assenze'],
+          kicker: 'Banco · Oggi', club: 'Il tuo club', shift: 'Turno aperto dalle 14:00', hours: 'Aperto fino alle 22:00',
+          waiting: 'In attesa al banco', waitingText: 'cose da fare', queues: ['Premi', 'Ospiti', 'Credenziali', 'Appuntamenti'], go: 'Gestisci la coda',
+          door: 'Ingressi di oggi', doorRows: [['18:01', 'Socio · corso'], ['17:56', 'Ospite di un socio'], ['17:49', 'Socio · sala pesi'], ['17:42', 'Respinto · scaduto']], doorOpen: 'Apri Ingressi',
+          goals: 'Obiettivi assegnati dal manager', goalsTitle: '2 di 3', goalsText: 'Un obiettivo ancora aperto.', pace: 'In linea', rhythm: 'Il ritmo di oggi', rhythmNote: 'Ingressi per ora. Il picco è alle 08:00.',
+          work: 'Il banco, adesso', workTitle: 'Da gestire', workBadge: '5 in attesa', who: 'Richiesta di appuntamento', whoKind: 'Socio', when: 'Gio · 09:15',
+          next: 'Prossimo al banco', headline: 'Revisione della scheda', facts: [['Con', 'Personal trainer'], ['In attesa', 'dalle 16:40']], accept: 'Accetta', refuse: 'Rifiuta', then: 'Poi 1 in coda', thenRow: ['Prima valutazione', 'Ven · 17:00'],
+        },
+        manager: {
+          nav: ['Dashboard', 'Soci', 'Mancati', 'Abbonamenti', 'Staff', 'Contabilità', 'Magazzino', 'Attività', 'Calendario', 'Chiusure', 'Reclami'],
+          kicker: 'Il tuo club · Giorno 16 di 30', title: 'Avanti sul mese scorso', versus: 'Incassi, sullo stesso tratto', legend: ['Incassato', 'Mese scorso, stesso tratto', 'Obiettivo'], means: 'Gli importi non compaiono in questa illustrazione.',
+          decide: 'Da decidere', lead: '2 reclami da chiudere', leadNote: 'Entrambi segnalati al banco.', leadGo: 'Apri', queue: [['1 richiesta di assenza', 'In attesa della tua risposta'], ['Richieste privacy', 'Nessuna aperta']],
+          club: 'Numeri, non elenchi', clubTitle: 'I soci del club', segments: ['Attivi', 'In scadenza', 'Congelati', 'Non rinnovati'], trend: 'Il registro, dodici settimane', trendFrom: '12 settimane fa', trendTo: 'Ora',
+          presence: 'Nel club adesso', presenceTitle: 'Frequenza e sale', zones: ['Sala pesi', 'Area funzionale', 'Sala 2'], zonesNote: 'Quanto è piena ogni sala',
+        },
       },
     },
     s04: {

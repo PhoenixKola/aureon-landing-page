@@ -3,6 +3,7 @@ import {SiteFooter} from '@/components/SiteFooter';
 import {SiteHeader} from '@/components/SiteHeader';
 import {RevealOnScroll} from '@/components/RevealOnScroll';
 import {ScrollThumb} from '@/components/ScrollThumb';
+import {fontVariables} from '@/lib/fonts';
 import {dictionaries, type Locale, type PolicySlug} from '@/content/dictionary';
 
 export function DocumentShell({locale,slug,home=false,children}:{locale:Locale;slug?:PolicySlug;home?:boolean;children:ReactNode}) {
@@ -29,7 +30,7 @@ setTimeout(function(){d.classList.add('hero-settled')},9000);
 addEventListener('keydown',function(e){if(e.key==='Tab')d.classList.add('hero-settled')});})();`;
 
 export function HtmlLayout({locale,children}:{locale:Locale;children:ReactNode}) {
-  return <html lang={locale} data-theme="dark" suppressHydrationWarning>
+  return <html lang={locale} className={fontVariables} data-theme="dark" suppressHydrationWarning>
     <head><script dangerouslySetInnerHTML={{__html:PRE_PAINT}}/></head>
     <body>{children}</body>
   </html>;

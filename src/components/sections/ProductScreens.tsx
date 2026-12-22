@@ -1,7 +1,8 @@
 import {
-  AlertCircle, Banknote, BarChart3, Bell, CalendarCheck, CalendarDays, CalendarX2, ClipboardList, Clock3, Contact,
-  DoorOpen, Dumbbell, FileText, LayoutDashboard, LockKeyhole, MessageSquareWarning, Receipt, Search, Ticket, User,
-  UserCog, UserMinus, UsersRound, Wallet, type LucideIcon,
+  ArrowRight, Bell, Boxes, Building2, CalendarCheck, CalendarDays, CalendarOff, Check, ChevronDown, ClipboardList, Clock3,
+  Contact, CreditCard, DoorOpen, Dumbbell, Gift, Globe, House, KeyRound, LayoutGrid, LockKeyhole, MessageCircle,
+  MessageSquareWarning, PanelLeftClose, QrCode, Receipt, ShieldCheck, Sun, Target, Trophy, User, UserCog, UserMinus, UserRoundPlus,
+  UsersRound, Wallet, X, ChartNoAxesColumn, type LucideIcon,
 } from 'lucide-react';
 import type {ReactNode} from 'react';
 import {BrandMark} from '@/components/icons';
@@ -11,96 +12,161 @@ type UI = SectionsCopy['s03']['ui'];
 
 /** A highlightable area of the illustrative UI, numbered to match the anatomy notes. */
 function Region({n, className, children}: {n: number; className?: string; children: ReactNode}) {
-  return <div className={`ui-region ${className ?? ''}`} data-region={n}><span className="ui-marker" aria-hidden="true">{n}</span>{children}</div>;
+  return <div className={`ui-region ${className ?? ''}`} data-region={n}><span className="ui-marker">{n}</span>{children}</div>;
 }
-const Redacted = ({w}: {w: number}) => <span className="ui-redact" style={{width: `${w}%`}}/>;
+
+function Ring({share, children}: {share: number; children?: ReactNode}) {
+  return <span className="ui-ring">
+    <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="27"/><circle className="ui-ring-fill" cx="32" cy="32" r="27" pathLength="100" strokeDasharray={`${share} 100`}/></svg>
+    <span>{children}</span>
+  </span>;
+}
 
 export function MemberScreen({ui}: {ui: UI['member']}) {
-  const tabIcons: LucideIcon[] = [LayoutDashboard, Dumbbell, CalendarDays, Ticket, User];
+  const tabIcons: LucideIcon[] = [House, CalendarDays, QrCode, Dumbbell, User];
   return <div className="ui ui-member">
     <div className="ui-status"><span>18:02</span><span className="ui-status-icons"><i/><i/><i/></span></div>
-    <header className="ui-m-head"><span className="ui-brand"><BrandMark/></span><strong>{ui.today}</strong><span className="ui-avatar"><User strokeWidth={1.8}/></span></header>
-    <p className="ui-m-greet">{ui.greeting}</p>
-    <div className="ui-week">{[13, 14, 15, 16, 17, 18, 19].map(d => <span key={d} className={d === 16 ? 'on' : undefined}>{d}</span>)}</div>
-    <Region n={1} className="ui-card ui-card-hero">
-      <span className="ui-card-k">{ui.nextClass}</span>
-      <strong>{ui.className}</strong>
-      <span className="ui-meta"><Clock3 strokeWidth={1.8}/>{ui.classMeta}</span>
-      <span className="ui-pill">{ui.book}</span>
+    <header className="ui-m-head"><strong>{ui.today}</strong><span><Bell/></span><span><MessageCircle/></span><span><LayoutGrid/></span></header>
+    <Region n={1} className="ui-m-hero">
+      <svg className="ui-m-chevrons" viewBox="0 0 120 120"><path d="M8 118 60 14l52 104M26 118 60 50l34 68M44 118 60 86l16 32"/></svg>
+      <div className="ui-m-hero-top">
+        <div><p className="ui-m-kicker">{ui.next}</p><strong>{ui.className}</strong><p className="ui-m-meta">{ui.classMeta}</p></div>
+        <Ring share={33}><b>1/3</b><small>{ui.week}</small></Ring>
+      </div>
+      <p className="ui-m-chips"><span><ShieldCheck/>{ui.access}</span><span><Dumbbell/>{ui.training}</span></p>
+      <p className="ui-m-actions"><span className="is-main"><QrCode/>{ui.pass}</span><span>{ui.book}</span></p>
     </Region>
-    <Region n={2} className="ui-card">
-      <span className="ui-card-icon"><Dumbbell strokeWidth={1.8}/></span>
-      <span className="ui-card-body"><span className="ui-card-k">{ui.appointment}</span><strong>{ui.appointmentName}</strong><span className="ui-meta">{ui.appointmentMeta}</span></span>
+    <Region n={2} className="ui-m-card">
+      <p className="ui-m-card-title">{ui.appointment}</p>
+      <div className="ui-m-row"><span className="ui-m-plate is-violet"><UserCog/></span><span><b>{ui.appointmentName}</b><small>{ui.appointmentMeta}</small></span><em>{ui.confirmed}</em></div>
     </Region>
-    <div className="ui-card ui-progress">
-      <span className="ui-card-k">{ui.progress}</span>
-      <svg viewBox="0 0 200 48" aria-hidden="true"><path d="M2 40 C28 38 34 30 52 31 S82 20 100 24 S134 12 150 15 S182 6 198 4" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"/></svg>
-      <span className="ui-meta">{ui.progressNote}</span>
-    </div>
-    <div className="ui-card ui-bookings">
-      <span className="ui-card-k">{ui.bookings}</span>
-      {ui.bookingList.map(([name, when]) => <span key={name} className="ui-booking">{name}<b>{when}</b></span>)}
+    <div className="ui-m-card">
+      <p className="ui-m-card-title">{ui.bookings}</p>
+      {ui.bookingList.map(([name, when], i) => <div key={name} className="ui-m-row"><span className={`ui-m-plate ${i ? 'is-mint' : 'is-amber'}`}>{i ? <CalendarDays/> : <Clock3/>}</span><span><b>{name}</b><small>{when}</small></span></div>)}
     </div>
     <Region n={3} className="ui-tabbar">
-      {ui.tabs.map((t, i) => { const I = tabIcons[i]; return <span key={t} className={i === 0 ? 'on' : undefined}><I strokeWidth={1.8}/>{t}</span>; })}
+      {ui.tabs.map((t, i) => { const I = tabIcons[i]; return <span key={t} className={i === 0 ? 'ui-tab on' : 'ui-tab'}><I/>{t}</span>; })}
     </Region>
   </div>;
 }
 
-function Sidebar({app, items, icons, active}: {app: string; items: string[]; icons: LucideIcon[]; active: number}) {
-  return <nav className="ui-side" aria-hidden="true">
-    <span className="ui-side-brand"><BrandMark/><b>{app}</b></span>
-    {items.map((label, i) => { const I = icons[i]; return <span key={label} className={i === active ? 'on' : undefined}><I strokeWidth={1.8}/><em>{label}</em></span>; })}
-  </nav>;
-}
-
-export function DeskScreen({ui}: {ui: UI['desk']}) {
-  const icons = [BarChart3, UsersRound, Wallet, Contact, Receipt, DoorOpen, CalendarDays, ClipboardList];
-  return <div className="ui ui-desktop ui-desk">
-    <Sidebar app={ui.app} items={ui.nav} icons={icons} active={5}/>
+function Shell({shell, nav, icons, className, children}: {shell: UI['shell']; nav: string[]; icons: LucideIcon[]; className: string; children: ReactNode}) {
+  return <div className={`ui ui-desktop ${className}`}>
+    <div className="ui-side">
+      <div className="ui-side-brand"><span><BrandMark/></span><p><b>AUREON</b><small>{shell.tagline}</small></p></div>
+      <div className="ui-side-product"><span><Building2/></span><p><small>{shell.product}</small><b>Gestionale</b></p><PanelLeftClose/></div>
+      <div className="ui-nav">{nav.map((label, i) => { const I = icons[i]; return <span key={label} className={i === 0 ? 'on' : undefined}><I/><em>{label}</em></span>; })}</div>
+      <div className="ui-side-status"><i/><p><b>{shell.status}</b><small>{shell.statusNote}</small></p></div>
+    </div>
     <div className="ui-main">
-      <header className="ui-topbar"><strong>{ui.view}</strong><span className="ui-chip">{ui.today}</span><span className="ui-search"><Search strokeWidth={1.8}/></span><Bell strokeWidth={1.8}/></header>
-      <div className="ui-desk-grid">
-        <Region n={1} className="ui-panel ui-table">
-          <div className="ui-tr ui-th">{ui.columns.map(c => <span key={c}>{c}</span>)}</div>
-          {[['07:12', 0, 62], ['07:40', 1, 48], ['08:05', 2, 70], ['09:30', 3, 55], ['10:15', 0, 40]].map(([time, s, w], i) =>
-            <div className="ui-tr" key={i}><span className="ui-person"><span className="ui-avatar sm"><User strokeWidth={1.8}/></span><Redacted w={w as number}/></span><span className="ui-time">{time}</span><span className={`ui-status-chip s${s}`}>{ui.statuses[s as number]}</span></div>)}
-        </Region>
-        <div className="ui-desk-side">
-          <Region n={2} className="ui-panel ui-classes">
-            <span className="ui-panel-k">{ui.classes}</span>
-            {ui.classList.map(([t, name], i) => <span key={t} className={`ui-class${i === 2 ? ' on' : ''}`}><b>{t}</b>{name}</span>)}
-          </Region>
-          <Region n={3} className="ui-panel ui-notice">
-            <AlertCircle strokeWidth={1.8}/><span><strong>{ui.notice}</strong><small>{ui.noticeText}</small></span>
-          </Region>
-        </div>
-      </div>
+      <header className="ui-topbar">
+        <span className="ui-topbar-mark"><BrandMark/></span>
+        <p><small>AUREON OS</small><b>Gestionale</b></p>
+        <span className="ui-switch"><i><Sun/></i></span>
+        <span className="ui-select"><Globe/>{shell.language}<ChevronDown/></span>
+        <span className="ui-bell"><Bell/><i/></span>
+        <span className="ui-avatar"><User/></span>
+      </header>
+      <div className="ui-page">{children}</div>
     </div>
   </div>;
 }
 
-export function ManagerScreen({ui}: {ui: UI['manager']}) {
-  const icons = [BarChart3, UsersRound, UserMinus, Wallet, UserCog, Banknote, ClipboardList, CalendarCheck, LockKeyhole, MessageSquareWarning];
-  const noticeIcons = [FileText, CalendarX2, LockKeyhole];
-  return <div className="ui ui-desktop ui-manager">
-    <Region n={3} className="ui-side-wrap"><Sidebar app={ui.app} items={ui.nav} icons={icons} active={0}/></Region>
-    <div className="ui-main">
-      <header className="ui-topbar"><strong>{ui.view}</strong><span className="ui-chip">{ui.week}</span><span className="ui-search"><Search strokeWidth={1.8}/></span><Bell strokeWidth={1.8}/></header>
-      <Region n={1} className="ui-notices">
-        {ui.notices.map((n, i) => { const I = noticeIcons[i]; return <span key={n} className={`ui-panel ui-notice-card n${i}`}><I strokeWidth={1.8}/><strong>{n}</strong></span>; })}
+/** Entries per hour, 07 to 21, as a share of the busiest hour; hours still to come stay at the baseline. */
+const RHYTHM = [72, 100, 64, 40, 30, 46, 58, 34, 28, 44, 70, 86, 0, 0, 0];
+const NOW_BAR = 11;
+
+export function DeskScreen({ui, shell}: {ui: UI['desk']; shell: UI['shell']}) {
+  const icons = [ChartNoAxesColumn, UsersRound, CreditCard, Contact, Wallet, DoorOpen, CalendarDays, ClipboardList, Trophy, Receipt, CalendarOff];
+  const queueIcons = [Gift, UserRoundPlus, KeyRound, CalendarCheck];
+  const counts = [1, 1, 1, 2];
+  return <Shell shell={shell} nav={ui.nav} icons={icons} className="ui-desk">
+    <section className="ui-hero ui-desk-hero">
+      <div className="ui-desk-club">
+        <p className="ui-kicker"><i className="ui-live"/>{ui.kicker}</p>
+        <h4>{ui.club}</h4>
+        <p>{ui.shift}</p><p>{ui.hours}</p>
+      </div>
+      <Region n={1} className="ui-desk-queue">
+        <p className="ui-kicker">{ui.waiting}</p>
+        <p className="ui-figure"><b>5</b><span>{ui.waitingText}</span></p>
+        <p className="ui-chips">{ui.queues.map((q, i) => { const I = queueIcons[i]; return <span key={q}><I/>{q}<em>{counts[i]}</em></span>; })}</p>
+        <span className="ui-go">{ui.go}<ArrowRight/></span>
       </Region>
-      <Region n={2} className="ui-charts">
-        <div className="ui-panel ui-chart"><span className="ui-panel-k">{ui.chartA}</span>
-          <svg viewBox="0 0 220 90" preserveAspectRatio="none" aria-hidden="true"><path className="ui-area" d="M0 70 C30 64 44 50 70 52 S112 34 140 38 S186 18 220 20 L220 90 L0 90Z"/><path className="ui-line" d="M0 70 C30 64 44 50 70 52 S112 34 140 38 S186 18 220 20"/></svg>
-        </div>
-        <div className="ui-panel ui-chart"><span className="ui-panel-k">{ui.chartB}</span>
-          <div className="ui-bars" aria-hidden="true">{[28, 46, 62, 40, 30, 36, 58, 74, 52, 34].map((h, i) => <i key={i} style={{height: `${h}%`}}/>)}</div>
-        </div>
+      <Region n={2} className="ui-desk-door">
+        <p className="ui-door-head"><DoorOpen/>{ui.door}</p>
+        <ul>{ui.doorRows.map(([time, who], i) => <li key={time} className={i === 3 ? 'is-refused' : undefined}><time>{time}</time><span>{who}</span>{i === 3 ? <X/> : <Check/>}</li>)}</ul>
+        <span className="ui-link">{ui.doorOpen}<ArrowRight/></span>
       </Region>
-      <div className="ui-panel ui-staff"><span className="ui-panel-k">{ui.staff}</span>
-        {ui.staffRows.map((r, i) => <span key={r} className="ui-staff-row"><em>{r}</em><span className="ui-shift"><i style={{left: `${[6, 30, 48][i]}%`, width: `${[46, 38, 30][i]}%`}}/></span></span>)}
+    </section>
+    <section className="ui-hero ui-stage">
+      <div className="ui-goals">
+        <Ring share={67}><Target/></Ring>
+        <div><p className="ui-kicker">{ui.goals}</p><h4>{ui.goalsTitle}</h4><p>{ui.goalsText}</p></div>
+        <span className="ui-pace">{ui.pace}</span>
+      </div>
+      <div className="ui-rhythm">
+        <p className="ui-kicker">{ui.rhythm}</p>
+        <div className="ui-bars">{RHYTHM.map((h, i) => <i key={i} className={i === NOW_BAR ? 'is-now' : undefined} style={{height: `${Math.max(h, 5)}%`}}/>)}</div>
+        <p className="ui-axis"><span>7</span><span>14</span><span>21</span></p>
+        <p className="ui-note">{ui.rhythmNote}</p>
+      </div>
+    </section>
+    <Region n={3} className="ui-panel ui-work">
+      <header><div><p className="ui-kicker">{ui.work}</p><h4>{ui.workTitle}</h4></div><span className="ui-badge">{ui.workBadge}</span></header>
+      <div className="ui-tabs">{ui.queues.map((q, i) => { const I = queueIcons[i]; return <span key={q} className={i === 3 ? 'on' : undefined}><i><I/></i><b>{q}</b><em>{counts[i]}</em></span>; })}</div>
+      <article className="ui-lead">
+        <span className="ui-avatar"><User/></span>
+        <p className="ui-lead-who"><small>{ui.whoKind}</small><b>{ui.who}</b></p>
+        <span className="ui-when">{ui.when}</span>
+        <p className="ui-lead-head"><small>{ui.next}</small><b>{ui.headline}</b></p>
+        <dl>{ui.facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+        <p className="ui-actions"><span className="is-main"><Check/>{ui.accept}</span><span><X/>{ui.refuse}</span></p>
+      </article>
+      <p className="ui-then"><small>{ui.then}</small><b>{ui.thenRow[0]}</b><span>{ui.thenRow[1]}</span></p>
+    </Region>
+  </Shell>;
+}
+
+/** Shares of the register by state. They only shape the bar, so no value is printed. */
+const SEGMENTS = [68, 14, 7, 11];
+
+export function ManagerScreen({ui, shell}: {ui: UI['manager']; shell: UI['shell']}) {
+  const icons = [ChartNoAxesColumn, UsersRound, UserMinus, CreditCard, UserCog, Receipt, Boxes, ClipboardList, CalendarDays, LockKeyhole, MessageSquareWarning];
+  const queueIcons = [CalendarOff, ShieldCheck];
+  return <Shell shell={shell} nav={ui.nav} icons={icons} className="ui-manager">
+    <section className="ui-hero ui-month">
+      <Region n={1} className="ui-verdict">
+        <p className="ui-kicker">{ui.kicker}</p>
+        <h4>{ui.title}</h4>
+        <p className="ui-versus">{ui.versus}</p>
+        <div className="ui-rail"><i/><u className="is-last"/><u className="is-goal"/></div>
+        <ul className="ui-legend">{ui.legend.map((l, i) => <li key={l}><i className={['is-taken', 'is-last', 'is-goal'][i]}/>{l}</li>)}</ul>
+        <p className="ui-note">{ui.means}</p>
+      </Region>
+      <Region n={2} className="ui-decide">
+        <p className="ui-kicker">{ui.decide}</p>
+        <div className="ui-decide-lead"><span><MessageSquareWarning/></span><p><b>{ui.lead}</b><small>{ui.leadNote}</small></p><span className="ui-go">{ui.leadGo}<ArrowRight/></span></div>
+        <ul>{ui.queue.map(([title, note], i) => { const I = queueIcons[i]; return <li key={title}><I/><p><b>{title}</b><small>{note}</small></p><ArrowRight/></li>; })}</ul>
+      </Region>
+    </section>
+    <div className="ui-split">
+      <Region n={3} className="ui-panel ui-club">
+        <p className="ui-kicker">{ui.club}</p><h4>{ui.clubTitle}</h4>
+        <div className="ui-segments">{SEGMENTS.map((w, i) => <i key={i} className={`s${i}`} style={{flexGrow: w}}/>)}</div>
+        <ul className="ui-legend">{ui.segments.map((l, i) => <li key={l}><i className={`s${i}`}/>{l}</li>)}</ul>
+        <p className="ui-kicker">{ui.trend}</p>
+        <div className="ui-trend">
+          <svg viewBox="0 0 300 80" preserveAspectRatio="none"><path className="ui-area" d="M0 62 27 58 55 60 82 51 109 47 136 49 164 40 191 36 218 38 245 27 273 22 300 16V80H0Z"/><path className="ui-line" d="M0 62 27 58 55 60 82 51 109 47 136 49 164 40 191 36 218 38 245 27 273 22 300 16"/></svg>
+          <i/>
+        </div>
+        <p className="ui-axis"><span>{ui.trendFrom}</span><span>{ui.trendTo}</span></p>
+      </Region>
+      <div className="ui-panel ui-presence">
+        <p className="ui-kicker">{ui.presence}</p><h4>{ui.presenceTitle}</h4>
+        <ul className="ui-zones">{ui.zones.map((z, i) => <li key={z}><p>{z}</p><span><i style={{width: `${[64, 38, 82][i]}%`}}/></span></li>)}</ul>
+        <p className="ui-note">{ui.zonesNote}</p>
       </div>
     </div>
-  </div>;
+  </Shell>;
 }

@@ -50,8 +50,8 @@ export function ProductTheatre({c}: {c: SectionsCopy['s03']}) {
       <div className={`device device-${role.id === 'member' ? 'phone' : 'desktop'}`} data-focus={focus ?? undefined} aria-hidden="true">
         <div className="device-screen" key={role.id}>
           {role.id === 'member' && <MemberScreen ui={c.ui.member}/>}
-          {role.id === 'desk' && <DeskScreen ui={c.ui.desk}/>}
-          {role.id === 'manager' && <ManagerScreen ui={c.ui.manager}/>}
+          {role.id === 'desk' && <DeskScreen ui={c.ui.desk} shell={c.ui.shell}/>}
+          {role.id === 'manager' && <ManagerScreen ui={c.ui.manager} shell={c.ui.shell}/>}
         </div>
       </div>
       <div className="anatomy">

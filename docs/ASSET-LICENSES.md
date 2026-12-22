@@ -10,14 +10,16 @@
 | `public/assets/scenes/plates-{dark,light}.webp` | Close-up rendered from the same scene (`#hero-shot=plates`) by `scripts/render-scene-shots.mjs`, re-rendered 2026-10-10 | Project-owned. 70 / 134 KB. Section 02 only; lazy-loaded; only the active theme's file is displayed. |
 | `public/assets/scenes/{bench,trainer,entrance,ceiling}-{dark,light}.webp` | Four further camera shots of the same scene, re-rendered 2026-10-10 by `scripts/render-scene-shots.mjs` | Project-owned. 50–85 KB dark / 133–191 KB light. Section 05 only; lazy; only the active theme displays. |
 | Section 06 image | Reuses both hero desktop stills (`gym-desktop-light.webp` morning side, `gym-desktop-dark.webp` night side) in a split figure | No new asset. Lazy-loaded. |
-| Section 03 interface illustrations (`src/components/sections/ProductScreens.tsx`) | Original HTML/CSS drawings in the Aureon source tokens; navigation labels and notices taken from the approved product mockups (`apps/mockups`) | No screenshots, no people, no data. Names redacted as placeholder bars, charts carry no values. Labelled as a representative concept on the page. |
+| Section 03 interface illustrations (`src/components/sections/ProductScreens.tsx`, `app/product-ui.css`) | Original HTML/CSS drawings of the current product (December 2026): the Gestionale reception and manager dashboards and the member app, in the product's own tokens and wording | No screenshots, no people, no amounts. Rows are named by purpose (class, guest, appointment); charts show shape only. Labelled as a representative concept on the page. |
 | `three@0.180.0` | npm, MIT licence | Bundled in the lazily loaded hero chunk with the scene and post-processing passes (249 KB gzip, measured on the 2026-10-10 export). |
 | `lucide-react@0.544.0` | npm, ISC licence | Interface icons (theme, menu, arrows). The Aureon chevron is **not** a Lucide icon; it stays the source SVG path. |
 | `evidence/legacy-v1/gym-interior.webp` | Earlier OpenAI-generated interior | **Removed from the site** in Batch 04 (no longer rendered); archived with the v1 evidence. |
 | `public/assets/social-preview.webp` | Composed by `scripts/render-social.mjs` from the hero final frame + the source chevron and site copy (re-composed 2026-10-10) | Project-owned. 1200×630, 36 KB. |
 | `public/assets/scenes/unbuilt-{dark,light}.webp` | The hero scene frozen at 1.25 s (`scripts/render-unbuilt.mjs`, re-rendered 2026-10-10), used as the 404 backdrop | Project-owned. 51 / 211 KB. |
 | `public/brand/aureon-mark.svg`, `public/favicon.svg` | SVG implementation of the Aureon two-stroke brand geometry verified in uploaded source | Inherits project brand rights (operator must confirm). |
-| CSS/JS/type | Original site implementation; OS/system fonts only | No embedded or redistributed font binaries. |
+| `src/fonts/inter-latin-wght-normal.woff2` | Inter variable, latin subset, from npm `@fontsource-variable/inter@5.3.2` | **SIL OFL 1.1**, text in `src/fonts/Inter-OFL.txt`. 48 KB, self-hosted, preloaded. |
+| `src/fonts/league-spartan-latin-wght-normal.woff2` | League Spartan variable, latin subset, from npm `@fontsource-variable/league-spartan@5.3.1` | **SIL OFL 1.1**, text in `src/fonts/LeagueSpartan-OFL.txt`. 24 KB, self-hosted. Used only inside the section 03 product screens, where it is the product's display face. |
+| CSS/JS | Original site implementation | Project-owned. |
 
 ## External 3D asset research (Batch 01): not shipped
 
