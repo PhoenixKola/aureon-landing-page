@@ -31,7 +31,7 @@ export function LegalToc({chapters, label, statusLabel, status}: {chapters: stri
   useEffect(() => {
     let frame = 0;
     const onScroll = () => { if (!frame) frame = requestAnimationFrame(() => { frame = 0; measure(); }); };
-    measure();
+    onScroll();
     window.addEventListener('scroll', onScroll, {passive: true});
     window.addEventListener('resize', onScroll);
     window.addEventListener('hashchange', onScroll);

@@ -1,4 +1,5 @@
 import {test,expect,type Page} from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
 
 const ready=(page:Page)=>page.locator('.site-header[data-ready]').waitFor({state:'attached',timeout:30000});
 const settled=(page:Page)=>page.waitForFunction(()=>document.documentElement.classList.contains('hero-settled'),null,{timeout:20000});
@@ -315,4 +316,50 @@ test('hero media failure: blocked 3D chunk falls back to the completed still, he
  expect(shown).toBe(1);
  await expect(page.locator('.home-header')).toBeVisible();
  await expect(page.locator('#hero-title')).toBeVisible();
+});
+test('the header appears by itself when no script ever loads',async({page})=>{
+ await page.route(/_next\/static\/chunks\/.*\.js/,r=>r.abort());
+ await page.goto('/');
+ await expect(page.locator('html')).toHaveClass(/hero-intro/);
+ await expect(page.locator('.home-header')).toBeVisible({timeout:15000});
+});
+test('the native scrollbar takes no room and the floating thumb follows the page',async({page})=>{
+ await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/');await ready(page);
+ expect(await page.evaluate(()=>innerWidth-document.documentElement.clientWidth)).toBe(0);
+ const thumb=page.locator('.scroll-thumb');
+ await expect(thumb).toHaveCSS('position','fixed');
+ const top=()=>thumb.evaluate(e=>e.getBoundingClientRect().top);
+ const before=await top();
+ await page.evaluate(()=>scrollTo(0,document.documentElement.scrollHeight));
+ await expect.poll(top).toBeGreaterThan(before+100);
+});
+
+test.describe('accessibility: no automated WCAG A/AA violations',()=>{
+ const scan=async(page:Page)=>{
+  const {violations}=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze();
+  expect(violations.map(v=>`${v.id}: ${v.nodes.map(n=>n.target.join(' ')).join(' | ')}`)).toEqual([]);
+ };
+ const open=async(page:Page,path:string,theme:'dark'|'light',width:number)=>{
+  await page.setViewportSize({width,height:900});await page.emulateMedia({reducedMotion:'reduce'});
+  await page.addInitScript(t=>localStorage.setItem('aureon-theme',t),theme);
+  await page.goto(path);
+ };
+ for(const [path,theme,width] of [['/','dark',1440],['/','light',1440],['/sq/','light',820],['/it/','dark',390]] as const)
+  test(`home ${path} ${theme} ${width}px, every product screen`,async({page})=>{
+   await open(page,path,theme,width);await ready(page);
+   await scan(page);
+   const tabs=page.locator('.theatre [role="tab"]');
+   for(const i of [1,2]){
+    await tabs.nth(i).click();await expect(tabs.nth(i)).toHaveAttribute('aria-selected','true');
+    const {violations}=await new AxeBuilder({page}).include('.theatre').analyze();
+    expect(violations.map(v=>`${v.id}: ${v.nodes.map(n=>n.target.join(' ')).join(' | ')}`)).toEqual([]);
+   }
+  });
+ for(const [path,theme,width] of [['/privacy/','light',1440],['/it/terms/','dark',390],['/nope/','dark',1440],['/sq/nope/','light',390]] as const)
+  test(`${path} ${theme} ${width}px`,async({page})=>{await open(page,path,theme,width);await scan(page)});
+ test('open mobile menu',async({page})=>{
+  await open(page,'/','dark',390);await ready(page);
+  await page.locator('.menu-button').click();await expect(page.getByRole('dialog')).toBeVisible();await page.waitForTimeout(500);
+  await scan(page);
+ });
 });

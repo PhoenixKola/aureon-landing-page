@@ -1,11 +1,13 @@
 'use client';
-import {useEffect, useState} from 'react';
+import {useState, useSyncExternalStore} from 'react';
 import {CalendarDays, Check, ConciergeBell, Info, Minus, Plus, Radio, UserRound, type LucideIcon} from 'lucide-react';
 import {SceneImage, type Scene} from '@/components/SceneImage';
 import type {Detail, DetailId, SectionsCopy} from '@/content/sections';
 
 const SHOT: Record<DetailId, Scene> = {member: 'bench', schedule: 'trainer', desk: 'entrance', radio: 'ceiling'};
 const ICON: Record<DetailId, LucideIcon> = {member: UserRound, schedule: CalendarDays, desk: ConciergeBell, radio: Radio};
+
+const never = () => () => {};
 
 function DetailCard({item}: {item: Detail}) {
   const Icon = ICON[item.id];
@@ -19,8 +21,7 @@ function DetailCard({item}: {item: Detail}) {
 export function DetailsExplorer({c}: {c: SectionsCopy['s05']}) {
   const [open, setOpen] = useState<number | null>(0);
   const [shown, setShown] = useState(0);
-  const [hydrated, setHydrated] = useState(false);
-  useEffect(() => setHydrated(true), []);
+  const hydrated = useSyncExternalStore(never, () => true, () => false);
   const toggle = (i: number) => { setOpen(o => (o === i ? null : i)); setShown(i); };
   const item = c.items[shown];
 

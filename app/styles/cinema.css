@@ -1,0 +1,251 @@
+/* ====================================================================
+   Cinematic homepage — one gym, every side connected
+   Hero runway (scroll handoff) · chapter rail · shared-gym backdrops · closing pull-back
+   ==================================================================== */
+.hero-runway {
+  --runway-on: 0;
+  position: relative;
+}
+.chapter-rail {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html.js:not(.hero-static) .hero-runway,
+  html.hero-live .hero-runway {
+    --runway-on: 1;
+    --story: 0;
+    height: calc(max(100svh, 540px) + 95svh);
+  }
+  html.js:not(.hero-static) .hero-runway .hero,
+  html.hero-live .hero-runway .hero {
+    position: sticky;
+    top: 0;
+  }
+  .hero-runway[data-cleared] .hero-inner,
+  .hero-runway[data-cleared] .hero-foot {
+    pointer-events: none;
+    visibility: hidden;
+  }
+  html.js:not(.hero-static) .hero-runway .hero-inner,
+  html.hero-live .hero-runway .hero-inner {
+    opacity: calc(1 - var(--story) * 2.1);
+    transform: translate3d(0, calc(var(--story) * -46px), 0);
+    will-change: opacity, transform;
+  }
+  html.js:not(.hero-static) .hero-runway .hero-foot,
+  html.hero-live .hero-runway .hero-foot {
+    opacity: calc(1 - var(--story) * 3.4);
+  }
+  html.js:not(.hero-static) .hero-runway .hero-shade,
+  html.hero-live .hero-runway .hero-shade {
+    opacity: calc(1 - var(--story) * 1.7);
+  }
+  /* Without the live canvas (fallback / still) the finished frame pushes in toward the hub the same way. */
+  .hero-runway .hero-still img {
+    transform-origin: 62% 52%;
+    transform: scale(calc(1 + var(--story, 0) * 0.5));
+  }
+}
+.hero-handoff {
+  position: absolute;
+  inset: auto 0 0;
+  height: clamp(120px, 24svh, 260px);
+  pointer-events: none;
+  opacity: calc(var(--story, 0) * var(--story, 0));
+  background: linear-gradient(0deg, var(--canvas) 0, color-mix(in srgb, var(--canvas) 70%, transparent) 38%, transparent);
+}
+
+/* Chapter rail: the five stops after the hero, lit in sequence like the gold path in the scene */
+@media (min-width: 1180px) {
+  /* Dots only, so the rail fits the page gutter and never covers content; number and name appear on hover and focus. */
+  .chapter-rail {
+    display: block;
+    position: fixed;
+    z-index: 60;
+    right: 14px;
+    top: 50%;
+    transform: translate(14px, -50%);
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.5s var(--ease-out),
+      transform 0.6s var(--ease-out),
+      visibility 0s 0.5s;
+  }
+  .chapter-rail[data-on] {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(0, -50%);
+    transition-delay: 0s;
+  }
+  .chapter-rail ol {
+    list-style: none;
+    margin: 0;
+    padding: 8px 0;
+    display: grid;
+    border-radius: 999px;
+    background: #0b100ed1;
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    box-shadow: inset 0 0 0 1px #ffffff1c;
+  }
+  .chapter-rail a {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 28px;
+    border-radius: 999px;
+    color: #f6f2e8;
+  }
+  .chapter-rail a::after {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #ffffff4d;
+    transition:
+      background-color 0.4s,
+      box-shadow 0.4s,
+      transform 0.4s var(--ease-spring);
+  }
+  .chapter-rail a[data-lit]::after {
+    background: #e1b26d;
+  }
+  .chapter-rail b {
+    margin-right: 9px;
+    font-size: 11px;
+    font-weight: 850;
+    letter-spacing: 0.1em;
+    color: #e1b26d;
+  }
+  .chapter-rail a[aria-current]::after {
+    transform: scale(1.4);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .chapter-rail a[aria-current]::after {
+      animation: rail-pulse 2s ease-out infinite;
+    }
+  }
+  @keyframes rail-pulse {
+    0% {
+      box-shadow:
+        0 0 0 0 #e1b26dcc,
+        0 0 10px #e1b26d99;
+    }
+    70%,
+    100% {
+      box-shadow:
+        0 0 0 8px #e1b26d00,
+        0 0 14px #e1b26d66;
+    }
+  }
+  .chapter-rail span {
+    position: absolute;
+    right: calc(100% + 8px);
+    top: 50%;
+    transform: translate(8px, -50%);
+    padding: 6px 11px;
+    border-radius: 999px;
+    white-space: nowrap;
+    background: #0b100ef0;
+    font-size: 12px;
+    font-weight: 650;
+    color: #f6f2e8;
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      opacity 0.25s,
+      transform 0.3s var(--ease-out);
+  }
+  .chapter-rail a:hover span,
+  .chapter-rail a:focus-visible span {
+    opacity: 1;
+    transform: translate(0, -50%);
+  }
+  .chapter-rail a:focus-visible {
+    outline-offset: 1px;
+  }
+}
+
+/* Same gym, new vantage per chapter: stills from the hero scene soften behind the real interface */
+.s03,
+.s04 {
+  position: relative;
+  isolation: isolate;
+}
+.scene-backdrop {
+  position: absolute;
+  inset: 0 0 auto;
+  height: min(760px, 92%);
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, #000 0, #0008 55%, transparent);
+  mask-image: linear-gradient(180deg, #000 0, #0008 55%, transparent);
+}
+.scene-backdrop img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(10px) saturate(0.9);
+  transform: scale(1.06);
+}
+.s03 .scene-backdrop {
+  opacity: 0.16;
+}
+:root[data-theme='dark'] .s03 .scene-backdrop {
+  opacity: 0.3;
+}
+
+.s04 .scene-backdrop {
+  opacity: 0.34;
+}
+
+/* Section 02: each station's gold segment draws in sequence on entry; hover is quick and returns instantly */
+.s02-station::before {
+  transition: width 0.3s var(--ease-out);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .s02.is-visible .s02-station::before {
+    animation: s02-draw 0.8s var(--ease-out) backwards;
+    animation-delay: calc(var(--n, 0) * 0.22s);
+  }
+  .s02-station:nth-child(2) {
+    --n: 1;
+  }
+  .s02-station:nth-child(3) {
+    --n: 2;
+  }
+  .s02-station:nth-child(4) {
+    --n: 3;
+  }
+  @keyframes s02-draw {
+    from {
+      width: 0;
+    }
+  }
+  .s02-node {
+    transition:
+      background-color 0.35s var(--ease-out),
+      color 0.35s var(--ease-out);
+  }
+}
+
+@media print {
+  .scene-backdrop,
+  .chapter-rail,
+  .hero-handoff {
+    display: none !important;
+  }
+  .hero-runway {
+    height: auto !important;
+  }
+}
+.footer-credit a {
+  display: inline-block;
+  padding: 5px 2px;
+  margin: -5px 0;
+}

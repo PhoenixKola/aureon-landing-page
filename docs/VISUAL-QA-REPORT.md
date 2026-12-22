@@ -2,6 +2,8 @@
 
 All captures were taken from a **running build**: the Next dev server, or the static export served by `scripts/preview.mjs` with the production CSP (`PREVIEW_CSP=1`). They use Chromium with software WebGL (SwiftShader); Firefox and WebKit were exercised through the test suite.
 
+The `evidence/` paths below are on disk only: the folder is no longer tracked, and earlier copies remain in git history.
+
 ## Coverage
 - **Homepage, full page**, EN at 1920, 1440, 1024, 768, 390 and 320 in dark and light; SQ/IT at 1440/390/320: `evidence/batch-04/full/`. No horizontal overflow at any size.
 - **Hero opening frames** (0 / 1000 / 2400 / 5000 ms), desktop + phone, both themes: `evidence/batch-04/hero-frames/`. Earlier batches: `evidence/batch-01/frames`.

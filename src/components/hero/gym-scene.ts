@@ -9,6 +9,8 @@ import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPa
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { CAMERAS, GradeShader, LOOKS, SHOTS, worldMapped, type HeroLayout, type HeroShot, type HeroTheme } from './scene-config';
+import { rng, wearTexture, knurlTexture, plateTexture, consoleTexture, exteriorTexture } from './scene-textures';
 import { Timeline, clamp01, ease, lerp } from '@/lib/motion';
 
 /*
@@ -19,16 +21,6 @@ import { Timeline, clamp01, ease, lerp } from '@/lib/motion';
  * scans from ambientCG (see docs/ASSET-LICENSES.md); everything else is generated here.
  */
 
-export type HeroTheme = 'dark' | 'light';
-export type HeroLayout = 'desktop' | 'mobile';
-export type HeroShot = 'plates' | 'bench' | 'trainer' | 'entrance' | 'ceiling';
-const SHOTS: Record<HeroShot, { fov: number; pos: THREE.Vector3; look: THREE.Vector3 }> = {
-  plates: { fov: 30, pos: new THREE.Vector3(2.0, 1.62, 0.9), look: new THREE.Vector3(0.62, 1.42, -0.5) },
-  bench: { fov: 34, pos: new THREE.Vector3(3.7, 1.15, 2.8), look: new THREE.Vector3(2.0, 0.45, 0.6) },
-  trainer: { fov: 44, pos: new THREE.Vector3(-1.7, 1.45, 1.8), look: new THREE.Vector3(-4.4, 1.15, -2.5) },
-  entrance: { fov: 46, pos: new THREE.Vector3(0.9, 1.55, 6.6), look: new THREE.Vector3(0.4, 1.35, -1.6) },
-  ceiling: { fov: 44, pos: new THREE.Vector3(1.6, 1.6, 2.4), look: new THREE.Vector3(-1.2, 3.1, -3.8) },
-};
 export interface GymSceneOptions {
   theme: HeroTheme;
   instant: boolean;
@@ -57,248 +49,12 @@ export interface GymSceneApi {
 const ASSEMBLY_MS = 4600;
 const TEX = '/assets/hero/tex/';
 
-function rng(seed: number) {
-  return () => {
-    seed |= 0; seed = (seed + 0x6d2b79f5) | 0;
-    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
 /** Gravity drop: accelerates from rest, makes contact at 62%, then one short damped rebound. */
 const land = (t: number) => {
   if (t < 0.62) { const u = t / 0.62; return u * u; }
   const u = (t - 0.62) / 0.38;
   return 1 - 0.045 * Math.abs(Math.sin(u * Math.PI * 2)) * Math.exp(-4.5 * u);
 };
-
-function canvasTexture(c: HTMLCanvasElement, srgb = true) {
-  const tex = new THREE.CanvasTexture(c);
-  if (srgb) tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 8;
-  return tex;
-}
-
-/** Low-frequency wear for the rubber floor: smoother, shinier traffic patches. */
-function wearTexture() {
-  const size = 256, c = document.createElement('canvas');
-  c.width = c.height = size;
-  const g = c.getContext('2d')!;
-  g.fillStyle = '#e0e0e0'; g.fillRect(0, 0, size, size);
-  const r = rng(19);
-  for (let i = 0; i < 90; i++) {
-    const v = 150 + Math.floor(r() * 90);
-    g.fillStyle = `rgba(${v},${v},${v},0.16)`;
-    const x = r() * size, y = r() * size, w = 20 + r() * 90, h = 12 + r() * 60, a = r() * 3;
-    // Drawn at every wrap offset so the map tiles without seams.
-    for (const dx of [-size, 0, size]) for (const dy of [-size, 0, size]) {
-      g.beginPath(); g.ellipse(x + dx, y + dy, w, h, a, 0, Math.PI * 2); g.fill();
-    }
-  }
-  const tex = canvasTexture(c, false);
-  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-  return tex;
-}
-
-/** Diamond knurl for the bar shaft (bump only). */
-function knurlTexture() {
-  const c = document.createElement('canvas');
-  c.width = c.height = 32;
-  const g = c.getContext('2d')!;
-  g.fillStyle = '#fff'; g.fillRect(0, 0, 32, 32);
-  g.strokeStyle = '#000'; g.lineWidth = 3;
-  g.beginPath(); g.moveTo(0, 0); g.lineTo(32, 32); g.moveTo(32, 0); g.lineTo(0, 32); g.stroke();
-  const tex = canvasTexture(c, false);
-  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(10, 70);
-  return tex;
-}
-
-/** Bumper plate face: moulded weight lettering on the label band of the lathe profile (rows 2–3 of 13). */
-function plateTexture(label: string) {
-  const W = 1024, rows = 13, rowH = 40, H = rows * rowH, c = document.createElement('canvas');
-  c.width = W; c.height = H;
-  const g = c.getContext('2d')!;
-  g.fillStyle = '#1c1d1d'; g.fillRect(0, 0, W, H);
-  // Outer rim faces read as slightly worn rubber.
-  g.fillStyle = '#232424'; g.fillRect(0, H - 7 * rowH, W, rowH * 2);
-  const band = H - 3 * rowH;
-  g.fillStyle = '#9a9a94';
-  g.font = `700 ${rowH * 0.78}px "Segoe UI", Arial, sans-serif`;
-  g.textBaseline = 'middle';
-  for (const u of [0.04, 0.54]) {
-    g.textAlign = 'left';
-    g.fillText(label, u * W, band + rowH / 2);
-  }
-  g.fillStyle = '#6f706c';
-  for (const u of [0.32, 0.82]) g.fillRect(u * W, band + rowH * 0.42, 70, rowH * 0.16);
-  const tex = canvasTexture(c);
-  tex.wrapS = THREE.RepeatWrapping;
-  return tex;
-}
-
-/** Neutral treadmill console UI (no product branding: Aureon does not supply equipment). */
-function drawConsole(g: CanvasRenderingContext2D, t: number) {
-  g.fillStyle = '#04100d'; g.fillRect(0, 0, 256, 128);
-  const dial = 1 - 0.15 * (1 - Math.cos(t * 0.35));
-  g.strokeStyle = '#163f36'; g.lineWidth = 6;
-  g.beginPath(); g.arc(70, 64, 34, Math.PI * 0.8, Math.PI * 2.2); g.stroke();
-  g.strokeStyle = '#2f8f7a';
-  g.beginPath(); g.arc(70, 64, 34, Math.PI * 0.8, Math.PI * (0.8 + 1.4 * dial)); g.stroke();
-  g.fillStyle = '#5fd0b4';
-  for (let i = 0; i < 9; i++) {
-    const h = Math.min(50, Math.max(6, 10 + ((i * 37) % 40) + 12 * (Math.sin(t * 1.6 + i * 0.8) - Math.sin(i * 0.8))));
-    g.fillRect(130 + i * 12, 96 - h, 7, h);
-  }
-  g.fillRect(130, 26, 96, 6); g.fillStyle = '#2f8f7a'; g.fillRect(130, 38, 60, 4);
-}
-
-function consoleTexture() {
-  const c = document.createElement('canvas');
-  c.width = 256; c.height = 128;
-  drawConsole(c.getContext('2d')!, 0);
-  return canvasTexture(c);
-}
-
-/** Exterior seen through the window band: layered street of buildings in atmospheric haze, dusk or daylight. */
-function exteriorTexture(theme: HeroTheme) {
-  const W = 2048, H = 768, c = document.createElement('canvas');
-  c.width = W; c.height = H;
-  const g = c.getContext('2d')!;
-  const dark = theme === 'dark';
-  const sky = g.createLinearGradient(0, 0, 0, H);
-  if (dark) { sky.addColorStop(0, '#0b151d'); sky.addColorStop(0.5, '#172833'); sky.addColorStop(0.8, '#2f3b40'); sky.addColorStop(1, '#3b3631'); }
-  else { sky.addColorStop(0, '#c4d3d8'); sky.addColorStop(0.55, '#dfe6e4'); sky.addColorStop(1, '#efede6'); }
-  g.fillStyle = sky; g.fillRect(0, 0, W, H);
-  const r = rng(dark ? 3 : 4);
-  const horizon = H * 0.84;
-  const layers = dark
-    ? [{ tone: '#1c2a32', win: 0.12, a: 0.2, blur: 1.6, hMin: 260, hVar: 220, wMin: 120 }, { tone: '#121c22', win: 0.17, a: 0.34, blur: 0.9, hMin: 150, hVar: 200, wMin: 90 }, { tone: '#0a1014', win: 0.22, a: 0.45, blur: 0.5, hMin: 70, hVar: 120, wMin: 140 }]
-    : [{ tone: '#d6dcd9', win: 1, a: 0.06, blur: 2.2, hMin: 260, hVar: 220, wMin: 120 }, { tone: '#c9cfcb', win: 1, a: 0.1, blur: 1.2, hMin: 150, hVar: 200, wMin: 90 }, { tone: '#bcc2bd', win: 1, a: 0.12, blur: 0.6, hMin: 70, hVar: 120, wMin: 140 }];
-  // Each depth layer is drawn on its own canvas and composited once with its blur (per-rect filters stall the CPU).
-  const layer = document.createElement('canvas');
-  layer.width = W; layer.height = H;
-  const lg = layer.getContext('2d')!;
-  for (const L of layers) {
-    lg.clearRect(0, 0, W, H);
-    let x = -30;
-    while (x < W) {
-      const w = L.wMin + r() * 160, h = L.hMin + r() * L.hVar, top = horizon - h;
-      lg.fillStyle = L.tone; lg.fillRect(x, top, w, h + 6);
-      const cw = 4, ch = 5, gx = 3, gy = 6;
-      for (let wx = x + 8; wx < x + w - cw - 6; wx += cw + gx) for (let wy = top + 10; wy < horizon - ch - 6; wy += ch + gy) {
-        if (r() > L.win) continue;
-        if (dark) lg.fillStyle = `rgba(255,${196 + Math.floor(r() * 40)},${130 + Math.floor(r() * 60)},${L.a * (0.4 + r() * 0.6)})`;
-        else lg.fillStyle = `rgba(60,76,82,${L.a * (0.6 + r() * 0.6)})`;
-        lg.fillRect(wx, wy, cw, ch);
-      }
-      x += w + 4 + r() * 30;
-    }
-    g.filter = `blur(${L.blur}px)`; g.drawImage(layer, 0, 0); g.filter = 'none';
-    // Atmospheric haze between depth layers.
-    const haze = g.createLinearGradient(0, horizon - 420, 0, horizon);
-    haze.addColorStop(0, dark ? 'rgba(47,59,64,0)' : 'rgba(233,236,231,0)');
-    haze.addColorStop(1, dark ? 'rgba(47,59,64,0.32)' : 'rgba(233,236,231,0.5)');
-    g.fillStyle = haze; g.fillRect(0, 0, W, horizon);
-  }
-  lg.clearRect(0, 0, W, H);
-  lg.fillStyle = dark ? '#070b0a' : '#8e9a87';
-  for (let x = 0; x < W; x += 14) { const h = 26 + Math.sin(x * 0.021) * 8 + r() * 10; lg.fillRect(x, horizon - h, 16, h + 30); }
-  g.filter = 'blur(1.5px)'; g.drawImage(layer, 0, 0); g.filter = 'none';
-  g.fillStyle = dark ? '#151816' : '#d3cfc4'; g.fillRect(0, horizon + 6, W, H);
-  if (dark) for (let i = 0; i < 30; i++) { g.fillStyle = `rgba(255,214,160,${0.35 + r() * 0.4})`; g.fillRect(r() * W, horizon - 40 - r() * 8, 2, 2); }
-  return canvasTexture(c);
-}
-
-interface ThemeLook {
-  background: string; fog: [number, number];
-  floor: string; floorBase: string; wall: string; slat: string; ceiling: string; outside: string;
-  env: number; exposure: number;
-  hemiSky: string; hemiGround: string; hemi: [number, number];
-  key: [number, number, number]; keyColor: string;
-  rim: number; rimColor: string;
-  sun: number; window: number; windowColor: string;
-  bar: number; barColor: string; barEmissive: number;
-  cove: number; brand: number; bloom: number;
-}
-
-const LOOKS: Record<HeroTheme, ThemeLook> = {
-  dark: {
-    background: '#0b100e', fog: [14, 34],
-    floor: '#6a6d69', floorBase: '#0c0d0d', wall: '#3a3f3c', slat: '#7a624a', ceiling: '#161a19', outside: '#3a3d3a',
-    env: 0.22, exposure: 1.05,
-    hemiSky: '#8fa3b0', hemiGround: '#14110d', hemi: [0.05, 0.22],
-    key: [24, 30, 42], keyColor: '#ffdcb0',
-    rim: 34, rimColor: '#a9c5d8',
-    sun: 0, window: 1.4, windowColor: '#7d9db4',
-    bar: 13, barColor: '#ffd8a6', barEmissive: 7,
-    cove: 2.4, brand: 3.2, bloom: 0.42,
-  },
-  light: {
-    background: '#e7e2d7', fog: [16, 40],
-    floor: '#c4c2bb', floorBase: '#8e8c86', wall: '#ece7dc', slat: '#efe3d0', ceiling: '#f0ece3', outside: '#d8d3c6',
-    env: 0.42, exposure: 0.92,
-    hemiSky: '#fbf6ec', hemiGround: '#7a7266', hemi: [0.25, 0.55],
-    key: [10, 12, 14], keyColor: '#fff2df',
-    rim: 10, rimColor: '#fff6e6',
-    sun: 6.2, window: 3.2, windowColor: '#eef3f5',
-    bar: 3.2, barColor: '#fff1dc', barEmissive: 2.4,
-    cove: 0.9, brand: 1.3, bloom: 0.18,
-  },
-};
-
-interface CameraPath { fov: number; from: THREE.Vector3; via: THREE.Vector3; to: THREE.Vector3; lookFrom: THREE.Vector3; look: THREE.Vector3; shift: [number, number] }
-const CAMERAS: Record<HeroLayout, CameraPath> = {
-  desktop: {
-    fov: 33,
-    from: new THREE.Vector3(1.55, 1.42, 2.75), via: new THREE.Vector3(3.2, 1.5, 4.9), to: new THREE.Vector3(4.05, 1.52, 7.7),
-    lookFrom: new THREE.Vector3(-0.1, 1.32, -1.15), look: new THREE.Vector3(0.55, 1.52, -1.6),
-    shift: [-0.2, 0.14],
-  },
-  mobile: {
-    fov: 50,
-    from: new THREE.Vector3(1.2, 1.5, 4.3), via: new THREE.Vector3(2.0, 1.58, 6.4), to: new THREE.Vector3(2.4, 1.6, 8.9),
-    lookFrom: new THREE.Vector3(0.0, 1.35, -1.15), look: new THREE.Vector3(0.35, 1.62, -1.3),
-    shift: [0.02, -0.21],
-  },
-};
-
-const GradeShader = {
-  uniforms: { tDiffuse: { value: null }, res: { value: new THREE.Vector2(1, 1) }, vignette: { value: 0.22 }, grain: { value: 0.022 }, shadowTint: { value: new THREE.Color('#e9f1ef') }, highTint: { value: new THREE.Color('#fff7ea') } },
-  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-  fragmentShader: `
-    uniform sampler2D tDiffuse; uniform vec2 res; uniform float vignette; uniform float grain; uniform vec3 shadowTint; uniform vec3 highTint;
-    varying vec2 vUv;
-    float hash(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * .1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
-    void main(){
-      vec2 d = vUv - 0.5;
-      vec2 off = d * dot(d, d) * 0.004;
-      vec3 c = vec3(texture2D(tDiffuse, vUv + off).r, texture2D(tDiffuse, vUv).g, texture2D(tDiffuse, vUv - off).b);
-      float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
-      c *= mix(shadowTint, highTint, smoothstep(0.05, 0.75, l));
-      c *= 1.0 - vignette * smoothstep(0.35, 1.05, length(d * vec2(1.25, 1.0)) * 1.25);
-      c += (hash(vUv * res) - 0.5) * grain;
-      gl_FragColor = vec4(c, 1.0);
-    }`,
-};
-
-/** Planar world-space UVs, so maps stay continuous and at true scale across tiles, slats and walls. */
-function worldMapped<T extends THREE.MeshStandardMaterial>(m: T): T {
-  m.onBeforeCompile = shader => {
-    shader.vertexShader = shader.vertexShader.replace('#include <uv_vertex>', `
-      vec4 aurW = vec4(position, 1.0);
-      #ifdef USE_INSTANCING
-        aurW = instanceMatrix * aurW;
-      #endif
-      aurW = modelMatrix * aurW;
-      vec3 aurN = abs(normalize(mat3(modelMatrix) * normal));
-      vec2 uv = aurN.y > 0.5 ? aurW.xz : (aurN.x > 0.5 ? aurW.zy : aurW.xy);
-      #include <uv_vertex>`);
-  };
-  m.customProgramCacheKey = () => 'aureon-world-uv';
-  return m;
-}
 
 export function createGymScene(canvas: HTMLCanvasElement, options: GymSceneOptions): GymSceneApi {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: false });

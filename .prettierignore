@@ -1,0 +1,7 @@
+.next/
+out/
+evidence/
+node_modules/
+package-lock.json
+*.md
+public/

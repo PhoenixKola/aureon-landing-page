@@ -9,3 +9,5 @@ out/
 playwright-report/
 test-results/
 .DS_Store
+# Review screenshots and recordings stay on disk only
+evidence/

@@ -1,13 +1,12 @@
 'use client';
 import {useEffect, useRef} from 'react';
-import type {GymSceneApi, HeroShot, HeroTheme} from './gym-scene';
+import type {GymSceneApi} from './gym-scene';
+import type {HeroShot, HeroTheme} from './scene-config';
 
 const PLAYED_KEY = 'aureon-hero-played';
 
 function effectiveTheme(): HeroTheme {
-  const t = document.documentElement.dataset.theme;
-  if (t === 'light' || t === 'dark') return t;
-  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  return document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
 }
 
 /**
@@ -78,8 +77,6 @@ export function HeroScene() {
     const onTheme = () => api?.setTheme(effectiveTheme());
     const themeObserver = new MutationObserver(onTheme);
     themeObserver.observe(root, {attributes: true, attributeFilter: ['data-theme']});
-    const scheme = window.matchMedia('(prefers-color-scheme: dark)');
-    scheme.addEventListener('change', onTheme);
     const resizeObserver = new ResizeObserver(() => api?.resize());
     resizeObserver.observe(canvas);
     // The living loop only runs while the hero is on screen.
@@ -93,7 +90,6 @@ export function HeroScene() {
     return () => {
       cancelled = true;
       themeObserver.disconnect();
-      scheme.removeEventListener('change', onTheme);
       resizeObserver.disconnect();
       viewObserver.disconnect();
       canvas.removeEventListener('webglcontextlost', fallback);

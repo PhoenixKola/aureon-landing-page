@@ -1,6 +1,6 @@
 // Batch 02 interaction evidence: theatre roles + anatomy focus, connected-day steps, and a recorded walkthrough.
 import {chromium} from '@playwright/test';
-import {mkdirSync,renameSync} from 'node:fs';
+import {mkdirSync} from 'node:fs';
 const base=process.env.BASE_URL||'http://localhost:3000';
 const [out='evidence/batch-02/interactions',sizeArg='desktop,phone',themeArg='dark,light',lang='']=process.argv.slice(2);
 const all={wide:[1920,1080],desktop:[1440,900],tablet:[768,1024],phone:[390,844],narrow:[320,667]};

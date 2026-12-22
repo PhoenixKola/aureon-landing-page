@@ -19,16 +19,16 @@ export function SiteHeader({locale, slug, home = false}: {locale: Locale; slug?:
   const entry = site.appEntryUrl ? <a className="header-cta" href={site.appEntryUrl}>{d.entry}<ArrowRight className="cta-arrow" strokeWidth={1.8} aria-hidden="true"/></a> : null;
   return <header className={`site-header${home ? ' home-header' : ''}`}>
     <div className="header-inner shell">
-      <a className="wordmark" href={homeUrl} aria-label={`Aureon · ${d.home}`}>
+      <a className="wordmark" href={homeUrl} aria-label={`Aureon Gym Platform · ${d.home}`}>
         <span className="mark-box"><BrandMark/></span>
-        <span className="wordmark-text">AUREON<small>GYM PLATFORM</small></span>
+        <span className="wordmark-text">AUREON <small>GYM PLATFORM</small></span>
       </a>
       <nav className="desktop-nav" aria-label={d.mainNav}>{links}</nav>
       <div className="header-actions">
         <LanguageSwitch locale={locale} slug={slug} label={d.language}/>
         <ThemeToggle label={d.theme} modes={d.themeModes}/>
         {entry}
-        <MobileMenu label={d.menu} closeLabel={d.close} homeHref={homeUrl} homeLabel={`Aureon · ${d.home}`}>
+        <MobileMenu label={d.menu} closeLabel={d.close} homeHref={homeUrl} homeLabel={`Aureon Gym Platform · ${d.home}`}>
           <nav className="menu-links" aria-label={d.menu}>
             {menuLinks.map(([id, label], i) => <a key={id} href={`${homeUrl}#${id}`} style={{['--i' as string]: i}}><b>0{i + 2}</b><span>{label}</span><ArrowRight strokeWidth={1.6} aria-hidden="true"/></a>)}
           </nav>

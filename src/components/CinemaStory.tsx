@@ -14,7 +14,6 @@ const clamp = (n: number) => Math.min(1, Math.max(0, n));
 export function CinemaStory({chapters, label}: {chapters: Chapter[]; label: string}) {
   const railRef = useRef<HTMLElement>(null);
   useEffect(() => {
-    const root = document.documentElement;
     const runway = document.querySelector<HTMLElement>('.hero-runway');
     const rail = railRef.current;
     const els = chapters.map(c => document.getElementById(c.id));

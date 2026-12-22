@@ -15,8 +15,8 @@ export function NotFoundPage() {
     {locales.map(l => <a key={l} className="skip nf-l" data-nf-locale={l} href="#main">{dictionaries[l].skip}</a>)}
     <header className="nf-bar">
       <div className="shell nf-bar-inner">
-        {locales.map(l => <a key={l} className="wordmark nf-l" data-nf-locale={l} href={homePath(l)} aria-label={`Aureon · ${dictionaries[l].home}`}>
-          <span className="mark-box"><BrandMark/></span><span>AUREON<small>GYM PLATFORM</small></span>
+        {locales.map(l => <a key={l} className="wordmark nf-l" data-nf-locale={l} href={homePath(l)} aria-label={`Aureon Gym Platform · ${dictionaries[l].home}`}>
+          <span className="mark-box"><BrandMark/></span><span>AUREON <small>GYM PLATFORM</small></span>
         </a>)}
         <nav className="nf-langs" aria-label="Language / Gjuha / Lingua">
           {locales.map(l => <a key={l} href={homePath(l)} hrefLang={l} lang={l}><b>{l.toUpperCase()}</b><span>{dictionaries[l].lang}</span></a>)}

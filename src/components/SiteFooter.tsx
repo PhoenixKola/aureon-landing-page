@@ -14,7 +14,7 @@ export function SiteFooter({locale, slug}: {locale: Locale; slug?: PolicySlug}) 
     <div className="shell">
       <div className="footer-top">
         <div className="footer-brand">
-          <a className="footer-wordmark" href={home} aria-label={`Aureon · ${d.home}`}><span className="footer-mark"><BrandMark/></span><span>AUREON<small>GYM PLATFORM</small></span></a>
+          <a className="footer-wordmark" href={home} aria-label={`Aureon Gym Platform · ${d.home}`}><span className="footer-mark"><BrandMark/></span><span>AUREON <small>GYM PLATFORM</small></span></a>
           <p className="footer-tagline">{x.footer.tagline}</p>
           <p className="footer-note">{d.footerNote}</p>
         </div>
